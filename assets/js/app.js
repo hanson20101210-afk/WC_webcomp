@@ -1,211 +1,156 @@
-/* WC WebComp - application shell.
-   Vanilla JS, no build step. Data comes from window.WC_DATA (built file)
-   or data/competitions.json when served over http. */
+/* WC WebComp — Calm Structural Design UI
+   Vanilla ES5, no build step. Data is loaded from window.WC_DATA. */
 (function () {
   "use strict";
 
-  /* ---------- tiny helpers ---------- */
-  function $(sel, root) { return (root || document).querySelector(sel); }
-  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
-  function esc(value) {
-    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
-    });
-  }
-  function icon(name, cls) {
-    var id = String(name || "").replace(/^i-/, "");
-    return "<svg class='icon" + (cls ? " " + cls : "") + "' aria-hidden='true'><use href='#i-" + id + "'></use></svg>";
-  }
-  function pad2(n) { return (n < 10 ? "0" : "") + n; }
-  function isNum(v) { return typeof v === "number" && isFinite(v); }
+  var WC = window.WC;
+  if (!WC) return;
 
-  /* ---------- constants ---------- */
+  var LS = "wc.";
   var SUBJECTS = ["mathematics", "physics", "chemistry", "biology", "computer-science", "engineering", "business-economics", "humanities", "writing-literature", "debate-public-speaking", "arts-design", "interdisciplinary"];
   var DIFFS = ["beginner", "intermediate", "advanced", "elite"];
   var FORMATS = ["online", "offline", "hybrid"];
-  var DIFF_RANK = { beginner: 0, intermediate: 1, advanced: 2, elite: 3 };
-  var DIFF_STYLE = {
-    beginner: ["#15803d", "#dcfce7"],
-    intermediate: ["#0369a1", "#e0f2fe"],
-    advanced: ["#b45309", "#fef3c7"],
-    elite: ["#6d28d9", "#ede9fe"]
-  };
-  var SUBJECT_COLOR = {
-    "mathematics": "#6366f1",
-    "physics": "#0ea5e9",
-    "chemistry": "#f59e0b",
-    "biology": "#10b981",
-    "computer-science": "#8b5cf6",
-    "engineering": "#64748b",
-    "business-economics": "#14b8a6",
-    "humanities": "#d946ef",
-    "writing-literature": "#ef4444",
-    "debate-public-speaking": "#f97316",
-    "arts-design": "#ec4899",
-    "interdisciplinary": "#84cc16"
-  };
+  var PAGE_SIZE = 30;
   var ALIASES = {
-    "mathematics": ["math", "maths"],
-    "physics": ["phys"],
-    "chemistry": ["chem"],
-    "biology": ["bio", "medicine"],
-    "computer-science": ["cs", "coding", "programming", "informatics", "ai"],
-    "engineering": ["robot", "robotics", "stem", "maker"],
-    "business-economics": ["econ", "business", "finance", "entrepreneur"],
-    "humanities": ["history", "philosophy", "geography", "politics"],
+    mathematics: ["maths", "math", "olympiad", "amc"],
+    physics: ["phys"],
+    chemistry: ["chem"],
+    biology: ["bio"],
+    "computer-science": ["cs", "coding", "programming", "informatics", "hackathon"],
+    engineering: ["robotics", "robot", "stem"],
+    "business-economics": ["business", "economics", "econ", "finance", "entrepreneurship"],
+    humanities: ["history", "philosophy", "geography", "psychology", "linguistics"],
     "writing-literature": ["writing", "essay", "literature", "poetry"],
-    "debate-public-speaking": ["debate", "speaking", "mun", "model"],
-    "arts-design": ["art", "design", "music", "photography", "film"],
-    "interdisciplinary": ["science", "research", "project"]
+    "debate-public-speaking": ["debate", "mun", "speaking", "model un"],
+    "arts-design": ["art", "design", "photography", "film"],
+    interdisciplinary: ["interdisciplinary", "science"]
   };
-  var PAGE_SIZE = 24;
 
-  /* ---------- storage ---------- */
-  function lsRead(key, fallback) {
-    try {
-      var raw = window.localStorage.getItem("wc." + key);
-      if (raw == null) return fallback;
-      return JSON.parse(raw);
-    } catch (e) { return fallback; }
-  }
-  function lsWrite(key, value) {
-    try { window.localStorage.setItem("wc." + key, JSON.stringify(value)); } catch (e) {}
-  }
-
-  /* ---------- state ---------- */
   var state = {
-    data: [],
-    byId: Object.create(null),
-    ready: false,
-    error: null,
-    lang: "en",
-    theme: "light",
-    route: { name: "browse" },
-    q: "",
-    sort: "deadline",
-    filters: { subjects: [], difficulty: [], format: [], team: "", worldwide: false, free: false, gradeSystem: "age", gradeValue: "" },
-    shown: PAGE_SIZE,
-    saved: [],
-    compare: [],
-    cal: { y: 0, m: 0, sel: null, inited: false },
-    toastTimer: 0
+    data: [], byId: Object.create(null), ready: false, error: null,
+    lang: "en", theme: "light",
+    route: { name: "browse", id: null },
+    q: "", sort: "deadline", shown: PAGE_SIZE,
+    filters: { subjects: [], difficulty: [], format: [], team: "", region: "", fee: "", deadline: "", grade: "" },
+    saved: [], compare: [],
+    pal: { q: "", idx: 0, items: [], open: false },
+    drawerId: null,
+    cal: { y: 0, m: 0, sel: "" },
+    toastTimer: null,
+    lastFocus: null
   };
 
-  function t(key, vars) { return window.WC.t(state.lang, key, vars); }
-  function locale() { return window.WC.locale(state.lang); }
+  var view = document.getElementById("view");
 
-  /* ---------- dates ---------- */
-  function todayDate() {
-    var d = new Date();
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  function t(key, vars) { return WC.t(state.lang, key, vars); }
+  function locale() { return WC.locale(state.lang); }
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  function parseISO(iso) {
-    if (!iso) return null;
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));
-    if (!m) return null;
-    var d = new Date(+m[1], +m[2] - 1, +m[3]);
-    if (d.getFullYear() !== +m[1] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3]) return null;
-    return d;
+  function icon(name, cls) {
+    var n = String(name || "").replace(/^i-/, "");
+    return '<svg class="icon ' + (cls || "") + '" aria-hidden="true"><use href="#i-' + n + '"></use></svg>';
   }
-  function toISO(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
-  function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
+  function lsRead(key, def) {
+    try {
+      var raw = window.localStorage.getItem(LS + key);
+      if (raw == null) return def;
+      return JSON.parse(raw);
+    } catch (e) { return def; }
+  }
+  function lsWrite(key, val) {
+    try { window.localStorage.setItem(LS + key, JSON.stringify(val)); } catch (e) {}
+  }
+  function parseISO(s) {
+    if (!s || typeof s !== "string") return null;
+    var p = s.split("-");
+    if (p.length !== 3) return null;
+    var d = Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    return isNaN(d) ? null : d;
+  }
+  function todayUTC() {
+    var n = new Date();
+    return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+  function daysTo(iso) {
+    var d = parseISO(iso);
+    if (d == null) return null;
+    return Math.round((d - todayUTC()) / 86400000);
+  }
   function fmtDate(iso) {
     var d = parseISO(iso);
-    if (!d) return "";
-    try {
-      return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short", year: "numeric" }).format(d);
-    } catch (e) { return toISO(d); }
+    if (d == null) return "";
+    return new Date(d).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   }
-  function fmtNum(n) {
-    try { return new Intl.NumberFormat(locale()).format(n); } catch (e) { return String(n); }
+  function fmtDateLong(iso) {
+    var d = parseISO(iso);
+    if (d == null) return "";
+    return new Date(d).toLocaleDateString(locale(), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  }
+  function fmtMonth(y, m) {
+    return new Date(Date.UTC(y, m, 1)).toLocaleDateString(locale(), { month: "long", year: "numeric", timeZone: "UTC" });
   }
   function money(c) {
+    if (c.fee === null) return t("fee.unknown");
     if (c.fee === 0) return t("fee.free");
-    if (c.fee === null || c.fee === undefined || c.fee === "") return t("fee.unknown");
-    var n;
-    try { n = new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(c.fee); } catch (e) { n = String(c.fee); }
-    return (c.feeCurrency ? c.feeCurrency + " " : "") + n;
+    return (c.feeCurrency ? c.feeCurrency + " " : "") + c.fee;
+  }
+  function initials(c) {
+    var src = c.organiser || c.name || "";
+    var stop = /^(the|of|and|for|de|la|le|du|des|international|association|foundation|society|council|institute|institution|centre|center|company|inc|ltd|llc|gmbh|university|school|academy|board|trust|federation|union|committee|organising|organizing|national|global|world)$/i;
+    var words = src.replace(/[^A-Za-z0-9\s]/g, " ").split(/\s+/).filter(function (w) { return w && !stop.test(w); });
+    if (!words.length) return "WC";
+    if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+    return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+  }
+  var searchTimer = null;
+  function debounceSearch() {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { refreshBrowse(); }, 110);
   }
 
-  /* ---------- deadline ---------- */
-  function deadlineInfo(c) {
-    var d = parseISO(c.registrationDeadline);
-    if (!d) return { key: "tba", days: null, iso: null };
-    var days = daysBetween(todayDate(), d);
-    var key = days < 0 ? "closed" : (days <= 21 ? "soon" : "open");
-    return { key: key, days: days, iso: c.registrationDeadline };
-  }
-  function deadlineMain(c) {
-    var i = deadlineInfo(c);
-    return i.iso ? fmtDate(i.iso) : t("status.tba");
-  }
-  function deadlineSub(c) {
-    var i = deadlineInfo(c);
-    if (!i.iso) return "";
-    if (i.key === "closed") return t("status.closed");
-    if (i.days === 0) return t("status.today");
-    if (i.days === 1) return t("status.tomorrow");
-    return t("status.inDays", { n: i.days });
-  }
-  function agesText(c) {
-    if (c.ageMin == null && c.ageMax == null) return t("card.agesAll");
-    var min = c.ageMin == null ? 11 : c.ageMin;
-    var max = c.ageMax == null ? 19 : c.ageMax;
-    return t("card.ages", { min: min, max: max });
-  }
-  function teamText(c) {
-    var base = c.team === "team" ? t("team.team") : t("team.individual");
-    return c.teamSize ? base + " \u00b7 " + c.teamSize : base;
-  }
-
-  /* ---------- data ---------- */
+  /* ---------------- data normalization ---------------- */
   function normalize(raw) {
-    var out = [];
-    var seen = Object.create(null);
-    (raw || []).forEach(function (c) {
-      if (!c || typeof c !== "object") return;
-      var id = c.id ? String(c.id) : "";
-      if (!id || !c.name || seen[id]) return;
-      seen[id] = 1;
+    if (!Array.isArray(raw)) return [];
+    return raw.map(function (c) {
       var item = {
-        id: id,
-        name: String(c.name),
-        shortName: c.shortName || "",
-        organiser: c.organiser || "",
-        country: c.country || "",
-        url: c.url || "",
-        sourceUrl: c.sourceUrl || "",
-        description: c.description || "",
-        subjects: (Array.isArray(c.subjects) ? c.subjects : []).filter(function (s) { return SUBJECTS.indexOf(s) >= 0; }),
+        id: String(c.id || c.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""),
+        name: String(c.name || "Untitled"),
+        shortName: String(c.shortName || ""),
+        organiser: String(c.organiser || ""),
+        country: String(c.country || ""),
+        url: String(c.url || ""),
+        sourceUrl: String(c.sourceUrl || ""),
+        description: String(c.description || ""),
+        subjects: Array.isArray(c.subjects) && c.subjects.length ? c.subjects.filter(function (s) { return SUBJECTS.indexOf(s) >= 0; }) : ["interdisciplinary"],
         difficulty: DIFFS.indexOf(c.difficulty) >= 0 ? c.difficulty : "intermediate",
         format: FORMATS.indexOf(c.format) >= 0 ? c.format : "online",
         team: c.team === "team" ? "team" : "individual",
-        teamSize: c.teamSize || "",
-        ageMin: isNum(c.ageMin) ? c.ageMin : (c.ageMin === null || c.ageMin === undefined || c.ageMin === "" ? null : Number(c.ageMin) || null),
-        ageMax: isNum(c.ageMax) ? c.ageMax : (c.ageMax === null || c.ageMax === undefined || c.ageMax === "" ? null : Number(c.ageMax) || null),
+        teamSize: String(c.teamSize || ""),
+        ageMin: isFinite(c.ageMin) && c.ageMin !== null ? Number(c.ageMin) : null,
+        ageMax: isFinite(c.ageMax) && c.ageMax !== null ? Number(c.ageMax) : null,
         region: c.region === "restricted" ? "restricted" : "worldwide",
-        regionNote: c.regionNote || "",
-        fee: isNum(c.fee) ? c.fee : null,
-        feeCurrency: c.feeCurrency || "",
-        feeNote: c.feeNote || "",
-        prizes: c.prizes || "",
-        registrationDeadline: parseISO(c.registrationDeadline) ? c.registrationDeadline : null,
-        registrationNote: c.registrationNote || "",
-        eventDate: parseISO(c.eventDate) ? c.eventDate : null,
-        resultsDate: parseISO(c.resultsDate) ? c.resultsDate : null,
-        rounds: c.rounds || "",
-        syllabus: c.syllabus || "",
-        pastPapers: (Array.isArray(c.pastPapers) ? c.pastPapers : []).filter(function (p) { return p && p.url; }).slice(0, 3).map(function (p) {
-          return { label: p.label || p.url, url: p.url };
-        }),
-        prepHours: isNum(c.prepHours) ? c.prepHours : null,
-        verified: parseISO(c.verified) ? c.verified : "",
-        tags: (Array.isArray(c.tags) ? c.tags : []).map(String)
+        regionNote: String(c.regionNote || ""),
+        fee: c.fee === null || c.fee === undefined || c.fee === "" ? null : Number(c.fee),
+        feeCurrency: String(c.feeCurrency || ""),
+        feeNote: String(c.feeNote || ""),
+        prizes: String(c.prizes || ""),
+        prizeLabel: String(c.prizeLabel || ""),
+        registrationDeadline: c.registrationDeadline || null,
+        registrationNote: String(c.registrationNote || ""),
+        eventDate: c.eventDate || null,
+        resultsDate: c.resultsDate || null,
+        rounds: String(c.rounds || ""),
+        syllabus: String(c.syllabus || ""),
+        pastPapers: Array.isArray(c.pastPapers) ? c.pastPapers.filter(function (p) { return p && p.url; }).slice(0, 3) : [],
+        prepHours: isFinite(c.prepHours) ? Number(c.prepHours) : null,
+        verified: String(c.verified || ""),
+        tags: Array.isArray(c.tags) ? c.tags.map(String) : []
       };
-      if (!item.subjects.length) item.subjects = ["interdisciplinary"];
-      out.push(item);
+      if (item.subjects.length === 0) item.subjects = ["interdisciplinary"];
+      if (!isFinite(item.fee)) item.fee = null;
+      return item;
     });
-    return out;
   }
 
   function loadData() {
@@ -227,1040 +172,1107 @@
     });
   }
 
-  /* ---------- search / filter / sort ---------- */
+  /* ---------------- deadline + filters ---------------- */
+  function deadlineOf(c) {
+    if (!c.registrationDeadline) return { state: "tba", days: null };
+    var d = daysTo(c.registrationDeadline);
+    if (d == null) return { state: "tba", days: null };
+    if (d < 0) return { state: "closed", days: d };
+    if (d <= 30) return { state: "soon", days: d };
+    return { state: "open", days: d };
+  }
+  function deadlineLabel(c) {
+    var d = deadlineOf(c);
+    if (d.state === "tba") return t("row.tba");
+    if (d.state === "closed") return t("row.closed");
+    if (d.days === 0) return t("status.today");
+    if (d.days === 1) return t("status.tomorrow");
+    if (d.days <= 60) return t("row.endsIn", { n: d.days });
+    return fmtDate(c.registrationDeadline);
+  }
+  function deadlineClass(c) { return "is-" + deadlineOf(c).state; }
+
+  function gradeWindow(value) {
+    if (!value) return null;
+    if (value.indexOf("age-") === 0) {
+      var p = value.slice(4).split("-");
+      return [parseInt(p[0], 10), parseInt(p[1], 10)];
+    }
+    if (value.indexOf("us-") === 0) { var n = parseInt(value.slice(3), 10); return [n + 5, n + 5]; }
+    if (value.indexOf("uk-") === 0) { var y = parseInt(value.slice(3), 10); return [y + 4, y + 4]; }
+    if (value === "my-L6") return [18, 18];
+    if (value === "my-U6") return [19, 19];
+    if (value.indexOf("my-") === 0) { var f = parseInt(value.slice(3), 10); return [12 + f, 12 + f]; }
+    return null;
+  }
+  function gradeLabel(value) {
+    if (!value) return t("grade.any");
+    if (value.indexOf("age-") === 0) {
+      var p = value.slice(4).split("-");
+      return t("grade.ageBand", { a: p[0], b: p[1] });
+    }
+    if (value.indexOf("us-") === 0) return t("grade.usValue", { n: value.slice(3) });
+    if (value.indexOf("uk-") === 0) return t("grade.ukValue", { n: value.slice(3) });
+    if (value === "my-L6") return t("grade.lower6");
+    if (value === "my-U6") return t("grade.upper6");
+    return t("grade.myValue", { n: value.slice(3) });
+  }
+
+  function matches(c) {
+    var f = state.filters;
+    if (f.subjects.length) {
+      var hit = false;
+      for (var i = 0; i < c.subjects.length; i++) { if (f.subjects.indexOf(c.subjects[i]) >= 0) { hit = true; break; } }
+      if (!hit) return false;
+    }
+    if (f.difficulty.length && f.difficulty.indexOf(c.difficulty) < 0) return false;
+    if (f.format.length && f.format.indexOf(c.format) < 0) return false;
+    if (f.team && c.team !== f.team) return false;
+    if (f.region === "worldwide" && c.region !== "worldwide") return false;
+    if (f.region === "restricted" && c.region !== "restricted") return false;
+    if (f.fee === "free" && c.fee !== 0) return false;
+    if (f.fee === "paid" && !(c.fee > 0)) return false;
+    if (f.deadline) {
+      var d = deadlineOf(c);
+      if (f.deadline === "tba" && d.state !== "tba") return false;
+      if (f.deadline === "open" && (d.state === "tba" || d.state === "closed")) return false;
+      if (f.deadline === "soon" && !(d.state === "soon" || (d.state === "closed" && d.days === 0))) return false;
+      if (f.deadline === "year" && (d.state === "tba" || d.state === "closed" || d.days > 365)) return false;
+    }
+    var w = gradeWindow(f.grade);
+    if (w) {
+      var a = c.ageMin == null ? 11 : c.ageMin;
+      var b = c.ageMax == null ? 19 : c.ageMax;
+      if (a > w[1] || b < w[0]) return false;
+    }
+    if (state.q) {
+      var hay = haystack(c);
+      var tokens = state.q.toLowerCase().split(/\s+/);
+      for (var k = 0; k < tokens.length; k++) {
+        if (tokens[k] && hay.indexOf(tokens[k]) < 0) return false;
+      }
+    }
+    return true;
+  }
+
   function haystack(c) {
     if (c._hay && c._hayLang === state.lang) return c._hay;
-    var parts = [c.name, c.shortName, c.organiser, c.country, c.description, c.teamSize, c.regionNote, c.syllabus, c.rounds, c.prizes].concat(c.tags);
+    var parts = [c.name, c.shortName, c.organiser, c.country, c.description, c.teamSize, c.regionNote, c.syllabus, c.rounds, c.prizes, c.prizeLabel, c.feeCurrency, String(c.fee)].concat(c.tags);
     c.subjects.forEach(function (s) {
       parts.push(s, t("subject." + s));
       var al = ALIASES[s] || [];
       for (var i = 0; i < al.length; i++) parts.push(al[i]);
     });
-    parts.push(t("diff." + c.difficulty), t("fmt." + c.format), t("region." + c.region), t("fee." + (c.fee === 0 ? "free" : "paid")), c.feeCurrency, String(c.fee));
+    parts.push(t("diff." + c.difficulty), t("fmt." + c.format), t("team." + c.team), t("region." + c.region));
     c._hay = parts.join(" \u00b7 ").toLowerCase();
     c._hayLang = state.lang;
     return c._hay;
-  }
-
-  function activeFilterCount() {
-    var f = state.filters, n = 0;
-    if (f.subjects.length) n += 1;
-    if (f.difficulty.length) n += 1;
-    if (f.format.length) n += 1;
-    if (f.team) n += 1;
-    if (f.worldwide) n += 1;
-    if (f.free) n += 1;
-    if (f.gradeValue) n += 1;
-    return n;
-  }
-
-  function gradeRange() {
-    var f = state.filters;
-    if (!f.gradeValue) return null;
-    if (f.gradeSystem === "age") {
-      var p = f.gradeValue.split("-");
-      return [parseInt(p[0], 10), parseInt(p[1], 10)];
-    }
-    if (f.gradeSystem === "us") { var n = parseInt(f.gradeValue, 10); return [n + 5, n + 5]; }
-    if (f.gradeSystem === "uk") { var y = parseInt(f.gradeValue, 10); return [y + 4, y + 4]; }
-    var age = f.gradeValue === "L6" ? 18 : f.gradeValue === "U6" ? 19 : 12 + parseInt(f.gradeValue, 10);
-    return [age, age];
-  }
-
-  function filterList() {
-    var f = state.filters;
-    var q = state.q.trim().toLowerCase();
-    var grade = gradeRange();
-    var list = state.data.filter(function (c) {
-      if (f.subjects.length) {
-        var hit = false;
-        for (var i = 0; i < c.subjects.length; i++) if (f.subjects.indexOf(c.subjects[i]) >= 0) { hit = true; break; }
-        if (!hit) return false;
-      }
-      if (f.difficulty.length && f.difficulty.indexOf(c.difficulty) < 0) return false;
-      if (f.format.length && f.format.indexOf(c.format) < 0) return false;
-      if (f.team && c.team !== f.team) return false;
-      if (f.worldwide && c.region !== "worldwide") return false;
-      if (f.free && c.fee !== 0) return false;
-      if (grade) {
-        var a = c.ageMin == null ? 11 : c.ageMin;
-        var b = c.ageMax == null ? 19 : c.ageMax;
-        if (a > grade[1] || b < grade[0]) return false;
-      }
-      if (q) {
-        var hay = haystack(c);
-        var tokens = q.split(/\s+/);
-        for (var k = 0; k < tokens.length; k++) {
-          if (tokens[k] && hay.indexOf(tokens[k]) < 0) return false;
-        }
-      }
-      return true;
-    });
-    return sortList(list);
   }
 
   function sortList(list) {
     var arr = list.slice();
     var mode = state.sort;
     arr.sort(function (a, b) {
-      var ca = deadlineInfo(a).key === "closed" ? 1 : 0;
-      var cb = deadlineInfo(b).key === "closed" ? 1 : 0;
+      var ca = deadlineOf(a).state === "closed" ? 1 : 0;
+      var cb = deadlineOf(b).state === "closed" ? 1 : 0;
       if (ca !== cb) return ca - cb;
+      if (mode === "name") return a.name.localeCompare(b.name, locale());
+      if (mode === "difficulty") {
+        var d = DIFFS.indexOf(a.difficulty) - DIFFS.indexOf(b.difficulty);
+        if (d) return d;
+        return a.name.localeCompare(b.name, locale());
+      }
+      if (mode === "verified") {
+        var v = String(b.verified).localeCompare(String(a.verified));
+        if (v) return v;
+        return a.name.localeCompare(b.name, locale());
+      }
       var da = parseISO(a.registrationDeadline);
       var db = parseISO(b.registrationDeadline);
-      if (mode === "deadline" || mode === "deadlineLate") {
-        if (!da && db) return 1;
-        if (da && !db) return -1;
-        if (da && db) {
-          var diff = da - db;
-          if (diff) return mode === "deadline" ? diff : -diff;
-        }
-      } else if (mode === "name") {
-        var rn = a.name.localeCompare(b.name, locale());
-        if (rn) return rn;
-      } else if (mode === "difficulty") {
-        var rd = (DIFF_RANK[a.difficulty] || 0) - (DIFF_RANK[b.difficulty] || 0);
-        if (rd) return rd;
-      } else if (mode === "verified") {
-        if (a.verified !== b.verified) return a.verified < b.verified ? 1 : -1;
-      }
+      if (da == null && db == null) return a.name.localeCompare(b.name, locale());
+      if (da == null) return 1;
+      if (db == null) return -1;
+      if (da !== db) return mode === "deadlineLate" ? db - da : da - db;
       return a.name.localeCompare(b.name, locale());
     });
     return arr;
   }
 
-  /* ---------- shared html ---------- */
-  function countLabel(n, total) {
-    var base = n === 1 ? t("results.one") : t("results.count", { n: fmtNum(n) });
-    if (total && total > state.shown) base += " \u00b7 " + t("results.showing", { shown: fmtNum(state.shown), total: fmtNum(total) });
-    return base;
+  function results() {
+    return sortList(state.data.filter(matches));
   }
 
-  function cardHTML(c) {
-    var st = deadlineInfo(c);
-    var col = SUBJECT_COLOR[c.subjects[0]] || "#4f46e5";
-    var diff = DIFF_STYLE[c.difficulty] || DIFF_STYLE.intermediate;
-    var saved = state.saved.indexOf(c.id) >= 0;
-    var cmp = state.compare.indexOf(c.id) >= 0;
-    var h = [];
-    h.push("<article class='card" + (st.key === "closed" ? " is-closed" : "") + "' data-act='open' data-id='" + esc(c.id) + "' tabindex='0' role='link' aria-label='" + esc(c.name) + "' style='--s-color:" + col + ";--s-soft:" + col + "1f'>");
-    h.push("<div class='card-top'>");
-    h.push("<span class='card-dot' aria-hidden='true'></span>");
-    h.push("<div class='card-heading'><h3 class='card-title'>" + esc(c.name) + "</h3><p class='card-org'>" + esc(c.organiser) + "</p></div>");
-    h.push("<button type='button' class='card-save" + (saved ? " is-saved" : "") + "' data-act='save' data-id='" + esc(c.id) + "' aria-pressed='" + (saved ? "true" : "false") + "' aria-label='" + esc(t(saved ? "card.saved" : "card.save")) + "' title='" + esc(t("card.save")) + "'>" + icon("i-bookmark") + "</button>");
-    h.push("</div>");
-    h.push("<div class='card-badges'>");
-    c.subjects.slice(0, 2).forEach(function (s) {
-      h.push("<span class='badge badge-subj'>" + esc(t("subject." + s)) + "</span>");
+  /* ---------------- active filters ---------------- */
+  function activeCounts() {
+    var f = state.filters;
+    return {
+      category: f.subjects.length,
+      eligibility: f.grade ? 1 : 0,
+      deadline: f.deadline ? 1 : 0,
+      fee: f.fee ? 1 : 0,
+      more: f.difficulty.length + f.format.length + (f.team ? 1 : 0) + (f.region ? 1 : 0)
+    };
+  }
+  function moreCount() { var f = state.filters; return f.difficulty.length + f.format.length + (f.team ? 1 : 0) + (f.region ? 1 : 0); }
+  function hasFilters() {
+    var f = state.filters;
+    return !!(f.subjects.length || f.difficulty.length || f.format.length || f.team || f.region || f.fee || f.deadline || f.grade);
+  }
+
+  function chipsList() {
+    var f = state.filters, out = [];
+    f.subjects.forEach(function (s) { out.push({ id: "subject:" + s, label: t("subject." + s) }); });
+    f.difficulty.forEach(function (d) { out.push({ id: "diff:" + d, label: t("diff." + d) }); });
+    f.format.forEach(function (m) { out.push({ id: "fmt:" + m, label: t("fmt." + m) }); });
+    if (f.grade) out.push({ id: "grade:" + f.grade, label: gradeLabel(f.grade) });
+    if (f.deadline) out.push({ id: "deadline:" + f.deadline, label: deadlineFilterLabel(f.deadline) });
+    if (f.fee) out.push({ id: "fee:" + f.fee, label: f.fee === "free" ? t("filters.freeOnly") : t("filters.paidOnly") });
+    if (f.region) out.push({ id: "region:" + f.region, label: f.region === "worldwide" ? t("filters.worldwide") : t("region.restricted") });
+    if (f.team) out.push({ id: "team:" + f.team, label: t("team." + f.team) });
+    return out;
+  }
+  function deadlineFilterLabel(v) {
+    if (v === "open") return t("filters.openNow");
+    if (v === "soon") return t("filters.next30");
+    if (v === "year") return t("filters.thisYear");
+    return t("row.tba");
+  }
+
+  /* ---------------- rendering: browse ---------------- */
+  function filterWrap(key, label, pop, n, extra) {
+    return '<div class="filter" data-filter="' + key + '">' +
+      '<button class="fbtn" type="button" data-act="toggle-pop" data-pop="' + key + '" aria-expanded="false" aria-haspopup="true">' +
+      "<span>" + esc(label) + "</span>" +
+      '<span class="fcount"' + (n ? "" : " hidden") + '>' + n + "</span>" +
+      icon("chevron-down", "icon-chev") +
+      "</button>" +
+      '<div class="filter-pop' + (extra ? " " + extra : "") + '" id="pop-' + key + '" hidden>' + pop + "</div>" +
+      "</div>";
+  }
+  function optCheck(scope, value, label, checked, count) {
+    return '<label class="opt"><input type="checkbox" data-scope="' + scope + '" value="' + esc(value) + '"' + (checked ? " checked" : "") + ">" +
+      '<span class="opt-text">' + esc(label) + "</span>" +
+      (count != null ? '<span class="opt-count">' + count + "</span>" : "") + "</label>";
+  }
+  function optRadio(scope, value, label, checked) {
+    return '<label class="opt"><input type="radio" name="' + scope + '" data-scope="' + scope + '" value="' + esc(value) + '"' + (checked ? " checked" : "") + ">" +
+      '<span class="opt-text">' + esc(label) + "</span></label>";
+  }
+  function categoryPop() {
+    var counts = {};
+    state.data.forEach(function (c) { c.subjects.forEach(function (s) { counts[s] = (counts[s] || 0) + 1; }); });
+    var html = "";
+    SUBJECTS.forEach(function (s) {
+      html += optCheck("subjects", s, t("subject." + s), state.filters.subjects.indexOf(s) >= 0, counts[s] || 0);
     });
-    h.push("<span class='badge badge-diff' style='--diff:" + diff[0] + ";--diff-soft:" + diff[1] + "'>" + esc(t("diff." + c.difficulty)) + "</span>");
-    h.push("<span class='badge'>" + esc(t("fmt." + c.format)) + "</span>");
-    if (c.region === "restricted") h.push("<span class='badge' title='" + esc(c.regionNote) + "'>" + esc(t("region.restricted")) + "</span>");
-    h.push("</div>");
-    h.push("<p class='card-desc'>" + esc(c.description) + "</p>");
-    h.push("<div class='card-foot'>");
-    h.push("<div class='deadline'><span class='status-dot " + st.key + "'></span><div><div class='deadline-main'>" + esc(deadlineMain(c)) + "</div>" + (st.iso ? "<div class='deadline-sub'>" + esc(deadlineSub(c)) + "</div>" : "") + "</div></div>");
-    h.push("<button type='button' class='card-cmp" + (cmp ? " is-on" : "") + "' data-act='compare' data-id='" + esc(c.id) + "' aria-pressed='" + (cmp ? "true" : "false") + "' aria-label='" + esc(t(cmp ? "detail.addedCompare" : "card.compare")) + "' title='" + esc(t("card.compare")) + "'>" + icon("i-columns") + "</button>");
-    h.push("</div>");
-    h.push("</article>");
-    return h.join("");
+    return html;
+  }
+  function gradePop() {
+    var v = state.filters.grade;
+    var html = optRadio("grade", "", t("grade.any"), !v);
+    html += '<div class="pop-title">' + esc(t("grade.age")) + "</div>";
+    html += optRadio("grade", "age-11-13", t("grade.ageBand", { a: 11, b: 13 }), v === "age-11-13");
+    html += optRadio("grade", "age-14-16", t("grade.ageBand", { a: 14, b: 16 }), v === "age-14-16");
+    html += optRadio("grade", "age-17-19", t("grade.ageBand", { a: 17, b: 19 }), v === "age-17-19");
+    html += '<div class="pop-title">' + esc(t("grade.us")) + "</div>";
+    for (var u = 6; u <= 12; u++) html += optRadio("grade", "us-" + u, t("grade.usValue", { n: u }), v === "us-" + u);
+    html += '<div class="pop-title">' + esc(t("grade.uk")) + "</div>";
+    for (var y = 7; y <= 13; y++) html += optRadio("grade", "uk-" + y, t("grade.ukValue", { n: y }), v === "uk-" + y);
+    html += '<div class="pop-title">' + esc(t("grade.my")) + "</div>";
+    for (var f = 1; f <= 5; f++) html += optRadio("grade", "my-" + f, t("grade.myValue", { n: f }), v === "my-" + f);
+    html += optRadio("grade", "my-L6", t("grade.lower6"), v === "my-L6");
+    html += optRadio("grade", "my-U6", t("grade.upper6"), v === "my-U6");
+    return html;
+  }
+  function deadlinePop() {
+    var v = state.filters.deadline;
+    return optRadio("deadline", "", t("common.any"), !v) +
+      optRadio("deadline", "open", t("filters.openNow"), v === "open") +
+      optRadio("deadline", "soon", t("filters.next30"), v === "soon") +
+      optRadio("deadline", "year", t("filters.thisYear"), v === "year") +
+      optRadio("deadline", "tba", t("row.tba"), v === "tba");
+  }
+  function feePop() {
+    var v = state.filters.fee;
+    return optRadio("fee", "", t("common.any"), !v) +
+      optRadio("fee", "free", t("filters.freeOnly"), v === "free") +
+      optRadio("fee", "paid", t("filters.paidOnly"), v === "paid");
+  }
+  function morePop() {
+    var f = state.filters, html = "";
+    html += '<div class="pop-title">' + esc(t("filters.difficulty")) + "</div>";
+    DIFFS.forEach(function (d) { html += optCheck("difficulty", d, t("diff." + d), f.difficulty.indexOf(d) >= 0); });
+    html += '<div class="pop-title">' + esc(t("filters.format")) + "</div>";
+    FORMATS.forEach(function (m) { html += optCheck("format", m, t("fmt." + m), f.format.indexOf(m) >= 0); });
+    html += '<div class="pop-title">' + esc(t("filters.team")) + "</div>";
+    html += optRadio("team", "", t("common.any"), !f.team);
+    html += optRadio("team", "individual", t("team.individual"), f.team === "individual");
+    html += optRadio("team", "team", t("team.team"), f.team === "team");
+    html += '<div class="pop-title">' + esc(t("filters.region")) + "</div>";
+    html += optRadio("region", "", t("common.any"), !f.region);
+    html += optRadio("region", "worldwide", t("filters.worldwide"), f.region === "worldwide");
+    html += optRadio("region", "restricted", t("region.restricted"), f.region === "restricted");
+    return html;
   }
 
-  function emptyHTML(title, text, actionLabel, action) {
-    var h = [];
-    h.push("<div class='empty'>");
-    h.push(icon("i-search", "empty-icon"));
-    h.push("<div class='empty-title'>" + esc(title) + "</div>");
-    if (text) h.push("<p>" + esc(text) + "</p>");
-    if (actionLabel && action) h.push("<button type='button' class='btn' data-act='" + action + "'>" + esc(actionLabel) + "</button>");
-    h.push("</div>");
-    return h.join("");
+  function filterBarHTML() {
+    var n = activeCounts();
+    return '<div class="filter-bar" id="filter-bar">' +
+      filterWrap("category", t("filters.category"), categoryPop(), n.category) +
+      filterWrap("eligibility", t("filters.eligibility"), gradePop(), n.eligibility) +
+      filterWrap("deadline", t("filters.deadline"), deadlinePop(), n.deadline) +
+      filterWrap("fee", t("filters.fee"), feePop(), n.fee, "pop-right") +
+      filterWrap("more", t("filters.more"), morePop(), n.more, "pop-right") +
+      "</div>";
   }
 
-  function pageHead(title, sub) {
-    return "<div class='wrap'><div class='page-head'><h1 class='page-title'>" + esc(title) + "</h1>" + (sub ? "<p class='page-sub'>" + esc(sub) + "</p>" : "") + "</div></div>";
+  function rowHTML(c) {
+    var dl = deadlineOf(c);
+    var sub = [c.organiser, c.country].filter(Boolean).join(" \u00b7 ");
+    var prize = c.prizeLabel || "\u2014";
+    return '<article class="row' + (dl.state === "closed" ? " is-closed" : "") + '" data-id="' + esc(c.id) + '" tabindex="0" role="link" aria-label="' + esc(c.name) + '">' +
+      '<span class="row-logo" aria-hidden="true">' + esc(initials(c)) + "</span>" +
+      '<div class="row-main">' +
+      '<div class="row-title">' + esc(c.name) + "</div>" +
+      (sub ? '<div class="row-sub">' + esc(sub) + "</div>" : "") +
+      '<div class="row-pills"><span class="pill">' + esc(t("subject." + c.subjects[0])) + "</span>" +
+      '<span class="pill">' + esc(t("fmt." + c.format)) + "</span></div>" +
+      "</div>" +
+      '<div class="row-side"><span class="row-prize">' + esc(prize) + "</span>" +
+      '<span class="row-dead ' + ("is-" + dl.state) + '"><span class="dot"></span>' + esc(deadlineLabel(c)) + "</span></div>" +
+      "</article>";
+  }
+  function rowsHTML(list) {
+    return list.map(rowHTML).join("");
+  }
+  function emptyHTML() {
+    return '<div class="empty">' + icon("search") +
+      '<p class="empty-title">' + esc(t("results.none")) + "</p>" +
+      '<p class="empty-text">' + esc(t("results.noneHint")) + "</p>" +
+      '<button class="btn" type="button" data-act="clear-filters">' + esc(t("results.clear")) + "</button></div>";
   }
 
-  /* ---------- browse ---------- */
-  function heroHTML() {
-    var total = state.data.length;
-    var open = 0;
-    state.data.forEach(function (c) { var k = deadlineInfo(c).key; if (k === "open" || k === "soon") open += 1; });
-    var h = [];
-    h.push("<section class='hero'><div class='wrap hero-inner'>");
-    h.push("<h1 class='hero-title'>" + esc(t("hero.t1")) + " <em>" + esc(t("hero.t2")) + "</em></h1>");
-    h.push("<p class='hero-sub'>" + esc(t("hero.sub")) + "</p>");
-    h.push("<div class='hero-search'><div class='search-box'>");
-    h.push(icon("i-search"));
-    h.push("<input id='q' class='search-input' type='search' autocomplete='off' spellcheck='false' placeholder='" + esc(t("hero.searchPlaceholder")) + "' aria-label='" + esc(t("hero.searchPlaceholder")) + "' value='" + esc(state.q) + "'>");
-    h.push("<span class='search-kbd'><kbd>/</kbd></span>");
-    h.push("</div></div>");
-    h.push("<div class='hero-meta'>");
-    h.push("<span class='hero-chip'><b>" + fmtNum(total) + "</b> " + esc(t("hero.statTotal")) + "</span>");
-    h.push("<span class='hero-chip'><b>" + fmtNum(open) + "</b> " + esc(t("hero.statOpen")) + "</span>");
-    h.push("<span class='hero-chip'><b>" + SUBJECTS.length + "</b> " + esc(t("hero.statSubjects")) + "</span>");
-    h.push("</div></div></section>");
-    return h.join("");
+  function countHTML(key, n) {
+    var marker = "\u0001";
+    var txt = t(key, { n: marker });
+    var i = txt.indexOf(marker);
+    if (i < 0) return esc(txt);
+    return esc(txt.slice(0, i)) + "<strong>" + n + "</strong>" + esc(txt.slice(i + 1));
   }
 
-  function opt(value, label, selected) {
-    return "<option value='" + esc(value) + "'" + (selected ? " selected" : "") + ">" + esc(label) + "</option>";
-  }
-
-  function gradeOptions() {
-    var f = state.filters;
-    var h = [opt("", t("grade.any"), f.gradeValue === "")];
-    if (f.gradeSystem === "age") {
-      [["11-13", "11", "13"], ["14-16", "14", "16"], ["17-19", "17", "19"]].forEach(function (b) {
-        h.push(opt(b[0], t("grade.ageBand", { a: b[1], b: b[2] }), f.gradeValue === b[0]));
-      });
-    } else if (f.gradeSystem === "us") {
-      for (var n = 6; n <= 12; n++) h.push(opt(String(n), t("grade.usValue", { n: n }), f.gradeValue === String(n)));
-    } else if (f.gradeSystem === "uk") {
-      for (var y = 7; y <= 13; y++) h.push(opt(String(y), t("grade.ukValue", { n: y }), f.gradeValue === String(y)));
-    } else {
-      for (var m = 1; m <= 5; m++) h.push(opt(String(m), t("grade.myValue", { n: m }), f.gradeValue === String(m)));
-      h.push(opt("L6", t("grade.lower6"), f.gradeValue === "L6"));
-      h.push(opt("U6", t("grade.upper6"), f.gradeValue === "U6"));
+  function refreshBrowse() {
+    var list = results();
+    var visible = list.slice(0, state.shown);
+    var countEl = document.getElementById("results-count");
+    var showEl = document.getElementById("results-showing");
+    var listEl = document.getElementById("list");
+    var loadEl = document.getElementById("load-more");
+    if (!listEl) return;
+    if (countEl) {
+      countEl.innerHTML = countHTML("results.count", list.length);
     }
-    return h.join("");
+    if (showEl) showEl.textContent = list.length > state.shown ? t("results.showing", { shown: state.shown, total: list.length }) : "";
+    listEl.innerHTML = visible.length ? rowsHTML(visible) : emptyHTML();
+    if (loadEl) {
+      loadEl.parentNode.hidden = !(list.length > state.shown);
+      loadEl.textContent = t("results.loadMore");
+    }
+    renderChips();
+    updateFilterButtons();
   }
 
-  function sortOptions() {
-    return [
-      ["deadline", "sort.deadline"],
-      ["deadlineLate", "sort.deadlineLate"],
-      ["name", "sort.name"],
-      ["difficulty", "sort.difficulty"],
-      ["verified", "sort.verified"]
-    ].map(function (o) { return opt(o[0], t(o[1]), state.sort === o[0]); }).join("");
-  }
-
-  function chipsHTML(group, values, labelFn) {
-    var f = state.filters;
-    return values.map(function (v) {
-      var on = group === "team" ? f.team === v : f[group].indexOf(v) >= 0;
-      return "<button type='button' class='chip" + (on ? " active" : "") + "' data-act='chip' data-group='" + group + "' data-value='" + esc(v) + "' aria-pressed='" + (on ? "true" : "false") + "'>" + esc(labelFn(v)) + "</button>";
-    }).join("");
-  }
-
-  function filtersHTML() {
-    var f = state.filters;
-    var h = [];
-    h.push("<aside class='filters' id='filters' aria-label='" + esc(t("filters.title")) + "'>");
-    h.push("<div class='filters-head'><h2 class='filters-title'>" + esc(t("filters.title")) + "</h2>");
-    h.push("<button type='button' class='icon-btn filters-close' data-act='close-filters' aria-label='" + esc(t("filters.close")) + "'>" + icon("i-close") + "</button></div>");
-
-    h.push("<div class='filter-group'><div class='filter-title'>" + esc(t("filters.subject")) + "</div><div class='chips'>");
-    h.push(chipsHTML("subjects", SUBJECTS, function (s) { return t("subject." + s); }));
-    h.push("</div></div>");
-
-    h.push("<div class='filter-group'><div class='filter-title'>" + esc(t("filters.difficulty")) + "</div><div class='chips'>");
-    h.push(chipsHTML("difficulty", DIFFS, function (d) { return t("diff." + d); }));
-    h.push("</div></div>");
-
-    h.push("<div class='filter-group'><div class='filter-title'>" + esc(t("filters.age")) + "</div>");
-    h.push("<div class='tabs' role='tablist'>");
-    [["age", "grade.age"], ["us", "grade.us"], ["uk", "grade.uk"], ["my", "grade.my"]].forEach(function (s) {
-      var on = f.gradeSystem === s[0];
-      h.push("<button type='button' class='tab" + (on ? " active" : "") + "' data-act='grade-system' data-value='" + s[0] + "' aria-pressed='" + (on ? "true" : "false") + "'>" + esc(t(s[1])) + "</button>");
+  function renderChips() {
+    var el = document.getElementById("chips-row");
+    if (!el) return;
+    var chips = chipsList();
+    if (!chips.length) { el.innerHTML = ""; el.hidden = true; return; }
+    el.hidden = false;
+    var html = "";
+    chips.forEach(function (c) {
+      html += '<span class="chip">' + esc(c.label) +
+        '<button class="chip-x" type="button" data-act="chip-remove" data-chip="' + esc(c.id) + '" aria-label="' + esc(t("common.close")) + '">' + icon("close") + "</button></span>";
     });
-    h.push("</div>");
-    h.push("<select id='grade-select' class='select' aria-label='" + esc(t("filters.age")) + "'>" + gradeOptions() + "</select>");
-    h.push("</div>");
-
-    h.push("<details class='filter-more'" + (state.moreOpen || f.format.length || f.team || f.worldwide || f.free ? " open" : "") + "><summary>" + esc(t("filters.more")) + "</summary>");
-    h.push("<div class='filter-group'><div class='filter-title'>" + esc(t("filters.format")) + "</div><div class='chips'>");
-    h.push(chipsHTML("format", FORMATS, function (v) { return t("fmt." + v); }));
-    h.push("</div></div>");
-    h.push("<div class='filter-group'><div class='filter-title'>" + esc(t("filters.team")) + "</div><div class='chips'>");
-    h.push(chipsHTML("team", ["", "individual", "team"], function (v) { return v === "" ? t("common.any") : t("team." + v); }));
-    h.push("</div></div>");
-    h.push("<div class='filter-row'>" + esc(t("filters.worldwide")) + "<label class='switch'><input type='checkbox' data-key='worldwide'" + (f.worldwide ? " checked" : "") + " aria-label='" + esc(t("filters.worldwide")) + "'><span></span></label></div>");
-    h.push("<div class='filter-row'>" + esc(t("filters.free")) + "<label class='switch'><input type='checkbox' data-key='free'" + (f.free ? " checked" : "") + " aria-label='" + esc(t("filters.free")) + "'><span></span></label></div>");
-    h.push("</details>");
-
-    h.push("<div class='filters-actions'><button type='button' class='btn btn-sm' data-act='clear-filters'>" + esc(t("filters.clear")) + "</button></div>");
-    h.push("</aside>");
-    return h.join("");
+    html += '<button class="chip-clear" type="button" data-act="clear-filters">' + esc(t("results.clear")) + "</button>";
+    el.innerHTML = html;
   }
 
-  function resultsHTML(list) {
-    if (!list.length) {
-      return emptyHTML(t("results.none"), t("results.noneHint"), t("results.clear"), "clear-filters");
-    }
-    var shown = list.slice(0, state.shown);
-    var h = ["<div class='results-grid'>"];
-    shown.forEach(function (c) { h.push(cardHTML(c)); });
-    h.push("</div>");
-    if (list.length > state.shown) {
-      h.push("<button type='button' class='btn load-more' data-act='load-more'>" + esc(t("results.loadMore")) + "</button>");
-    }
-    return h.join("");
+  function updateFilterButtons() {
+    var counts = activeCounts();
+    ["category", "eligibility", "deadline", "fee", "more"].forEach(function (key) {
+      var btn = document.querySelector('.fbtn[data-pop="' + key + '"]');
+      if (!btn) return;
+      var badge = btn.querySelector(".fcount");
+      var n = counts[key];
+      if (badge) {
+        badge.textContent = n;
+        if (n) badge.removeAttribute("hidden"); else badge.setAttribute("hidden", "");
+      }
+      if (n) btn.classList.add("is-active"); else btn.classList.remove("is-active");
+    });
+  }
+
+  function syncFilterInputs() {
+    var f = state.filters;
+    document.querySelectorAll('.filter-pop input[data-scope="subjects"]').forEach(function (i) {
+      i.checked = f.subjects.indexOf(i.value) >= 0;
+    });
+    document.querySelectorAll('.filter-pop input[data-scope="difficulty"]').forEach(function (i) {
+      i.checked = f.difficulty.indexOf(i.value) >= 0;
+    });
+    document.querySelectorAll('.filter-pop input[data-scope="format"]').forEach(function (i) {
+      i.checked = f.format.indexOf(i.value) >= 0;
+    });
+    document.querySelectorAll('.filter-pop input[data-scope="grade"]').forEach(function (i) {
+      i.checked = f.grade === i.value;
+    });
+    document.querySelectorAll('.filter-pop input[data-scope="deadline"]').forEach(function (i) {
+      i.checked = f.deadline === i.value;
+    });
+    document.querySelectorAll('.filter-pop input[data-scope="fee"]').forEach(function (i) {
+      i.checked = f.fee === i.value;
+    });
+    document.querySelectorAll('.filter-pop input[data-scope="team"]').forEach(function (i) {
+      i.checked = f.team === i.value;
+    });
+    document.querySelectorAll('.filter-pop input[data-scope="region"]').forEach(function (i) {
+      i.checked = f.region === i.value;
+    });
   }
 
   function browseHTML() {
-    var list = filterList();
-    var n = activeFilterCount();
-    var h = [heroHTML()];
-    h.push("<div class='wrap browse'><div class='layout'>");
-    h.push(filtersHTML());
-    h.push("<section class='results'>");
-    h.push("<div class='results-head'><p class='results-count' id='results-count' aria-live='polite'>" + esc(countLabel(list.length, list.length)) + "</p>");
-    h.push("<div class='toolbar'>");
-    h.push("<button type='button' class='btn btn-sm filter-toggle' data-act='open-filters'>" + icon("i-filter") + esc(t("filters.title")) + (n ? "<span class='filter-badge'>" + n + "</span>" : "") + "</button>");
-    h.push("<label class='sr-only' for='sort'>" + esc(t("sort.label")) + "</label>");
-    h.push("<select id='sort' class='select'>" + sortOptions() + "</select>");
-    h.push("</div></div>");
-    h.push("<div id='results-area'>" + resultsHTML(list) + "</div>");
-    h.push("</section></div></div>");
-    return h.join("");
+    var total = state.data.length;
+    var subjects = {};
+    state.data.forEach(function (c) { c.subjects.forEach(function (s) { subjects[s] = 1; }); });
+    var open = state.data.filter(function (c) { var d = deadlineOf(c); return d.state === "soon" || d.state === "open"; }).length;
+    return '<div class="wrap page" id="browse-page">' +
+      '<section class="hero">' +
+      '<h1 class="hero-title">' + esc(t("hero.h1")) + "</h1>" +
+      '<p class="hero-sub">' + esc(t("hero.sub")) + "</p>" +
+      '<div class="search" role="search">' + icon("search") +
+      '<input id="search-input" class="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="' + esc(t("hero.searchPlaceholder")) + '" aria-label="' + esc(t("hero.searchPlaceholder")) + '" value="' + esc(state.q) + '">' +
+      '<kbd class="kbd">/</kbd></div>' +
+      filterBarHTML() +
+      '<div class="chips-row" id="chips-row" hidden></div>' +
+      '<div class="results-head">' +
+      '<div><span class="results-count" id="results-count" aria-live="polite"></span><span class="results-showing" id="results-showing"></span></div>' +
+      '<label class="sort"><span>' + esc(t("sort.label")) + '</span><select class="sort-select" id="sort">' +
+      '<option value="deadline"' + (state.sort === "deadline" ? " selected" : "") + ">" + esc(t("sort.deadline")) + "</option>" +
+      '<option value="deadlineLate"' + (state.sort === "deadlineLate" ? " selected" : "") + ">" + esc(t("sort.deadlineLate")) + "</option>" +
+      '<option value="name"' + (state.sort === "name" ? " selected" : "") + ">" + esc(t("sort.name")) + "</option>" +
+      '<option value="difficulty"' + (state.sort === "difficulty" ? " selected" : "") + ">" + esc(t("sort.difficulty")) + "</option>" +
+      '<option value="verified"' + (state.sort === "verified" ? " selected" : "") + ">" + esc(t("sort.verified")) + "</option>" +
+      "</select></label></div>" +
+      '<div class="list" id="list"></div>' +
+      '<div class="load-more-wrap"><button class="btn" type="button" id="load-more" data-act="load-more">' + esc(t("results.loadMore")) + "</button></div>" +
+      "</section></div>";
   }
 
-  function refreshResults() {
-    var area = document.getElementById("results-area");
-    if (!area) return;
-    var list = filterList();
-    area.innerHTML = resultsHTML(list);
-    var count = document.getElementById("results-count");
-    if (count) count.innerHTML = esc(countLabel(list.length, list.length));
-    updateSaveUI();
-    updateCompareUI();
-    updateFilterToggle();
-  }
-
-  function updateFilterToggle() {
-    var btn = $(".filter-toggle");
-    if (!btn) return;
-    var n = activeFilterCount();
-    btn.innerHTML = icon("i-filter") + esc(t("filters.title")) + (n ? "<span class='filter-badge'>" + n + "</span>" : "");
-  }
-
-  function refreshFilters() {
-    var f = state.filters;
-    $$("[data-act='chip']").forEach(function (btn) {
-      var group = btn.getAttribute("data-group");
-      var value = btn.getAttribute("data-value");
-      var on = group === "team" ? f.team === value : f[group].indexOf(value) >= 0;
-      btn.classList.toggle("active", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    $$("[data-act='grade-system']").forEach(function (btn) {
-      var on = btn.getAttribute("data-value") === f.gradeSystem;
-      btn.classList.toggle("active", on);
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    var sel = document.getElementById("grade-select");
-    if (sel) sel.innerHTML = gradeOptions();
-    refreshResults();
-  }
-
-  /* ---------- detail ---------- */
-  function factHTML(label, value, muted) {
-    return "<div class='fact'><div class='fact-label'>" + esc(label) + "</div><div class='fact-value" + (muted ? " muted" : "") + "'>" + value + "</div></div>";
-  }
-
-  function detailHTML(c) {
-    if (!c) return notFoundHTML();
-    var st = deadlineInfo(c);
-    var col = SUBJECT_COLOR[c.subjects[0]] || "#4f46e5";
-    var diff = DIFF_STYLE[c.difficulty] || DIFF_STYLE.intermediate;
-    var saved = state.saved.indexOf(c.id) >= 0;
-    var cmp = state.compare.indexOf(c.id) >= 0;
-    var h = [];
-    h.push("<div class='wrap detail' style='--s-color:" + col + "'>");
-    h.push("<a class='back-link' href='#/'>" + icon("i-arrow-left") + esc(t("detail.back")) + "</a>");
-    h.push("<div class='detail-head'><div class='detail-title-wrap'>");
-    h.push("<h1 class='detail-title'>" + esc(c.name) + "</h1>");
-    h.push("<p class='detail-org'>" + esc(c.organiser) + (c.country ? " \u00b7 " + esc(c.country) : "") + "</p>");
-    h.push("<div class='detail-badges'>");
-    c.subjects.forEach(function (s) {
-      h.push("<span class='badge badge-subj' style='--s-color:" + (SUBJECT_COLOR[s] || col) + ";--s-soft:" + (SUBJECT_COLOR[s] || col) + "1f'>" + esc(t("subject." + s)) + "</span>");
-    });
-    h.push("<span class='badge badge-diff' style='--diff:" + diff[0] + ";--diff-soft:" + diff[1] + "'>" + esc(t("diff." + c.difficulty)) + "</span>");
-    h.push("<span class='badge'>" + esc(t("fmt." + c.format)) + "</span>");
-    h.push("<span class='badge'>" + esc(agesText(c)) + "</span>");
-    if (c.region === "restricted") h.push("<span class='badge'>" + esc(t("region.restricted")) + "</span>");
-    h.push("</div></div>");
-    h.push("<div class='detail-actions'>");
-    h.push("<button type='button' id='detail-save' class='btn" + (saved ? " is-saved" : "") + "' data-act='save' data-id='" + esc(c.id) + "' aria-pressed='" + (saved ? "true" : "false") + "'>" + icon("i-bookmark") + "<span id='detail-save-label'>" + esc(t(saved ? "detail.saved" : "detail.save")) + "</span></button>");
-    h.push("<button type='button' id='detail-compare' class='btn" + (cmp ? " active" : "") + "' data-act='compare' data-id='" + esc(c.id) + "' aria-pressed='" + (cmp ? "true" : "false") + "'>" + icon("i-columns") + "<span id='detail-compare-label'>" + esc(t(cmp ? "detail.addedCompare" : "detail.addCompare")) + "</span></button>");
-    if (c.url) h.push("<a class='btn btn-primary' href='" + esc(c.url) + "' target='_blank' rel='noopener'>" + esc(t("detail.official")) + icon("i-external") + "</a>");
-    h.push("</div></div>");
-
-    h.push("<div class='detail-body'><div class='detail-main'>");
-    h.push("<section><h2 class='detail-section-title'>" + esc(t("detail.about")) + "</h2><p class='prose'>" + esc(c.description) + "</p></section>");
-
-    var elig = [];
-    elig.push(t("detail.age") + ": " + agesText(c));
-    elig.push(t("detail.entry") + ": " + teamText(c));
-    if (c.region === "restricted" && c.regionNote) elig.push(t("detail.regionNote") + ": " + c.regionNote);
-    h.push("<section><h2 class='detail-section-title'>" + esc(t("detail.eligibility")) + "</h2><ul class='detail-list prose'>");
-    elig.forEach(function (line) { h.push("<li>" + esc(line) + "</li>"); });
-    h.push("</ul></section>");
-
-    if (c.rounds || c.syllabus || c.format) {
-      h.push("<section><h2 class='detail-section-title'>" + esc(t("detail.rounds")) + "</h2>");
-      if (c.format) h.push("<p class='prose'>" + esc(t("detail.format")) + ": " + esc(t("fmt." + c.format)) + "</p>");
-      if (c.rounds) h.push("<p class='prose'>" + esc(c.rounds) + "</p>");
-      if (c.syllabus) h.push("<p class='prose'><strong>" + esc(t("detail.syllabus")) + ":</strong> " + esc(c.syllabus) + "</p>");
-      h.push("</section>");
-    }
-
-    if (c.prizes) {
-      h.push("<section><h2 class='detail-section-title'>" + esc(t("detail.prizes")) + "</h2><p class='prose'>" + esc(c.prizes) + "</p></section>");
-    }
-
-    h.push("<section><h2 class='detail-section-title'>" + esc(t("detail.dates")) + "</h2><dl class='date-rows'>");
-    h.push("<div class='date-row'><dt>" + esc(t("detail.regDeadline")) + "</dt><dd>" + esc(st.iso ? fmtDate(st.iso) : t("status.tba")) + "</dd></div>");
-    if (c.eventDate) h.push("<div class='date-row'><dt>" + esc(t("detail.eventDate")) + "</dt><dd>" + esc(fmtDate(c.eventDate)) + "</dd></div>");
-    if (c.resultsDate) h.push("<div class='date-row'><dt>" + esc(t("detail.resultsDate")) + "</dt><dd>" + esc(fmtDate(c.resultsDate)) + "</dd></div>");
-    h.push("</dl>");
-    if (c.registrationNote) h.push("<p class='prose' style='margin-top:10px'>" + esc(c.registrationNote) + "</p>");
-    h.push("</section>");
-
-    if (c.pastPapers.length) {
-      h.push("<section><h2 class='detail-section-title'>" + esc(t("detail.pastPapers")) + "</h2><div class='link-list'>");
-      c.pastPapers.forEach(function (p) {
-        h.push("<a class='link-item' href='" + esc(p.url) + "' target='_blank' rel='noopener'>" + icon("i-external") + "<span>" + esc(p.label) + "</span></a>");
-      });
-      h.push("</div></section>");
-    }
-
-    var related = state.data.filter(function (x) {
-      if (x.id === c.id) return false;
-      for (var i = 0; i < x.subjects.length; i++) if (c.subjects.indexOf(x.subjects[i]) >= 0) return true;
-      return false;
-    }).slice(0, 6);
-    related = sortList(related).slice(0, 3);
-    if (related.length) {
-      h.push("<section><h2 class='detail-section-title'>" + esc(t("detail.related")) + "</h2><div class='related-grid'>");
-      related.forEach(function (x) {
-        h.push("<a class='mini-card' href='#/c/" + esc(x.id) + "'><div class='mini-title'>" + esc(x.name) + "</div><div class='mini-meta'>" + esc(t("subject." + x.subjects[0])) + " \u00b7 " + esc(deadlineMain(x)) + "</div></a>");
-      });
-      h.push("</div></section>");
-    }
-
-    h.push("<p class='detail-report'>" + esc(t("detail.report")) + "</p>");
-    h.push("</div><aside class='facts-card'>");
-
-    h.push(factHTML(t("detail.regDeadline"), "<span class='status-dot " + st.key + "' style='display:inline-block;margin-right:6px'></span>" + esc(deadlineMain(c)) + (st.iso ? " \u00b7 " + esc(deadlineSub(c)) : "")));
-    h.push(factHTML(t("detail.fee"), esc(money(c)) + (c.feeNote ? "<span style='display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px'>" + esc(c.feeNote) + "</span>" : "")));
-    h.push(factHTML(t("detail.age"), esc(agesText(c))));
-    h.push(factHTML(t("detail.entry"), esc(teamText(c))));
-    h.push(factHTML(t("detail.format"), esc(t("fmt." + c.format))));
-    if (c.prepHours != null) h.push(factHTML(t("detail.prep"), esc(t("detail.prepHours", { n: c.prepHours }))));
-    h.push(factHTML(t("detail.organiser"), esc(c.organiser)));
-    if (c.country) h.push(factHTML(t("detail.country"), esc(c.country)));
-    h.push(factHTML(t("compare.region"), c.region === "worldwide" ? esc(t("region.worldwide")) : esc(t("region.restricted")) + (c.regionNote ? "<span style='display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px'>" + esc(c.regionNote) + "</span>" : "")));
-    if (c.verified) h.push("<div class='verified-note'>" + icon("i-check-circle") + "<span>" + esc(t("detail.verified", { date: fmtDate(c.verified) })) + "</span></div>");
-    if (c.url) h.push("<div class='fact'><a class='link-item' href='" + esc(c.url) + "' target='_blank' rel='noopener'>" + icon("i-external") + "<span>" + esc(t("detail.official")) + "</span></a></div>");
-    if (c.sourceUrl) h.push("<div class='fact'><a class='link-item' href='" + esc(c.sourceUrl) + "' target='_blank' rel='noopener'>" + icon("i-check-circle") + "<span>" + esc(t("detail.source")) + "</span></a></div>");
-    h.push("</aside></div></div>");
-    return h.join("");
-  }
-
-  /* ---------- calendar ---------- */
-  function initCal() {
+  /* ---------------- calendar ---------------- */
+  function renderCalendar() {
     var now = new Date();
-    state.cal.y = now.getFullYear();
-    state.cal.m = now.getMonth();
-    state.cal.sel = null;
-    state.cal.inited = true;
-  }
-
-  function eventsByDate() {
-    var map = Object.create(null);
-    state.data.forEach(function (c) {
-      if (!c.registrationDeadline) return;
-      var key = c.registrationDeadline;
-      if (!map[key]) map[key] = [];
-      map[key].push(c);
-    });
-    return map;
-  }
-
-  function eventRow(c, showDate) {
-    var col = SUBJECT_COLOR[c.subjects[0]] || "#4f46e5";
-    var st = deadlineInfo(c);
-    return "<a class='event-row' href='#/c/" + esc(c.id) + "'>" +
-      (showDate ? "<span class='event-date'>" + esc(fmtDate(c.registrationDeadline)) + "</span>" : "") +
-      "<span class='status-dot " + st.key + "' style='--s-color:" + col + "'></span>" +
-      "<span class='event-name'>" + esc(c.name) + "</span></a>";
-  }
-
-  function calendarHTML() {
-    if (!state.cal.inited) initCal();
+    if (!state.cal.y) { state.cal.y = now.getFullYear(); state.cal.m = now.getMonth(); }
     var y = state.cal.y, m = state.cal.m;
-    var map = eventsByDate();
-    var first = new Date(y, m, 1);
-    var startCol = (first.getDay() + 6) % 7;
-    var dim = new Date(y, m + 1, 0).getDate();
-    var prevDim = new Date(y, m, 0).getDate();
-    var rows = Math.ceil((startCol + dim) / 7);
-    var todayISO = toISO(todayDate());
-    var monthTitle;
-    try {
-      monthTitle = new Intl.DateTimeFormat(locale(), { month: "long", year: "numeric" }).format(first);
-    } catch (e) { monthTitle = (m + 1) + "/" + y; }
-
-    var h = [];
-    h.push(pageHead(t("calendar.title"), t("calendar.subtitle")));
-    h.push("<div class='wrap page-body'><div class='calendar-wrap'>");
-    h.push("<div class='cal-head'><div class='cal-title'>" + esc(monthTitle) + "</div><div class='cal-nav'>");
-    h.push("<button type='button' class='btn btn-sm' data-act='cal-today'>" + esc(t("calendar.today")) + "</button>");
-    h.push("<button type='button' class='icon-btn' data-act='cal-prev' aria-label='" + esc(t("calendar.prev")) + "' title='" + esc(t("calendar.prev")) + "'>" + icon("i-chevron-left") + "</button>");
-    h.push("<button type='button' class='icon-btn' data-act='cal-next' aria-label='" + esc(t("calendar.next")) + "' title='" + esc(t("calendar.next")) + "'>" + icon("i-chevron-right") + "</button>");
-    h.push("</div></div>");
-    h.push("<div class='cal-grid' role='grid'>");
-    var monday = new Date(2024, 0, 1);
-    for (var w = 0; w < 7; w++) {
-      var dn;
-      try { dn = new Intl.DateTimeFormat(locale(), { weekday: "short" }).format(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + w)); }
-      catch (e) { dn = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][w]; }
-      h.push("<div class='cal-dow'>" + esc(dn) + "</div>");
-    }
-    for (var i = 0; i < rows * 7; i++) {
-      var dayNum = i - startCol + 1;
-      var cellY = y, cellM = m, cellD = dayNum, out = false, iso = "";
-      if (dayNum < 1) { out = true; cellM = m - 1; cellD = prevDim + dayNum; }
-      else if (dayNum > dim) { out = true; cellM = m + 1; cellD = dayNum - dim; }
-      var cellDate = new Date(cellY, cellM, cellD);
-      iso = toISO(cellDate);
-      if (out) {
-        h.push("<span class='cal-day out'><span class='dnum'>" + cellD + "</span></span>");
-        continue;
-      }
-      var events = map[iso] || [];
-      var cls = "cal-day" + (iso === todayISO ? " today" : "") + (iso === state.cal.sel ? " selected" : "") + (events.length ? " has-events" : "");
-      h.push("<button type='button' class='" + cls + "' data-act='cal-day' data-date='" + iso + "' aria-label='" + esc(fmtDate(iso) + (events.length ? ", " + events.length : "")) + "'>");
-      h.push("<span class='dnum'>" + cellD + "</span>");
-      if (events.length) {
-        h.push("<span class='cal-dots'>");
-        events.slice(0, 3).forEach(function (ev) {
-          h.push("<span class='cal-dot' style='--s-color:" + (SUBJECT_COLOR[ev.subjects[0]] || "#4f46e5") + "'></span>");
-        });
-        if (events.length > 3) h.push("<span class='cal-more'>+" + (events.length - 3) + "</span>");
-        h.push("</span>");
-      }
-      h.push("</button>");
-    }
-    h.push("</div>");
-
-    var monthEvents = [];
-    for (var d = 1; d <= dim; d++) {
-      var key = y + "-" + pad2(m + 1) + "-" + pad2(d);
-      if (map[key]) Array.prototype.push.apply(monthEvents, map[key].map(function (c) { return { c: c, d: key }; }));
-    }
-    monthEvents.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
-
-    h.push("<div class='cal-events'>");
-    if (state.cal.sel) {
-      h.push("<div class='cal-events-head'><span class='panel-title'>" + esc(t("calendar.dayEvents", { date: fmtDate(state.cal.sel) })) + "</span></div>");
-    }
-    var shownEvents = state.cal.sel ? (map[state.cal.sel] || []).map(function (c) { return { c: c, d: state.cal.sel }; }) : monthEvents;
-    if (!shownEvents.length) {
-      h.push("<p class='prose'>" + esc(t("calendar.noEvents")) + "</p>");
-    } else {
-      h.push("<div class='cal-events-list'>");
-      shownEvents.forEach(function (row) { h.push(eventRow(row.c, true)); });
-      h.push("</div>");
-    }
-    h.push("</div></div></div>");
-
-    var undated = state.data.filter(function (c) { return !c.registrationDeadline; });
-    if (undated.length) {
-      h.push("<div class='wrap page-body'><div class='tba-block'><h2 class='panel-title'>" + esc(t("calendar.undated")) + "</h2><p class='prose' style='margin-bottom:12px'>" + esc(t("calendar.undatedSub")) + "</p><div class='tba-list'>");
-      sortList(undated).forEach(function (c) { h.push("<a class='tba-pill' href='#/c/" + esc(c.id) + "'>" + esc(c.name) + "</a>"); });
-      h.push("</div></div></div>");
-    }
-    return h.join("");
-  }
-
-  /* ---------- stats ---------- */
-  function countBy(list, fn) {
-    var out = Object.create(null);
-    list.forEach(function (c) {
-      var keys = fn(c);
-      if (!keys) return;
-      if (!Array.isArray(keys)) keys = [keys];
-      keys.forEach(function (k) { out[k] = (out[k] || 0) + 1; });
+    var byDate = {};
+    var tba = [];
+    state.data.forEach(function (c) {
+      if (!c.registrationDeadline) { tba.push(c); return; }
+      (byDate[c.registrationDeadline] = byDate[c.registrationDeadline] || []).push(c);
     });
-    return out;
+    var first = new Date(Date.UTC(y, m, 1));
+    var startDow = (first.getUTCDay() + 6) % 7;
+    var daysInMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    var prevDays = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    var todayIso = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10);
+    var cells = [];
+    for (var i = 0; i < startDow; i++) {
+      var dnum = prevDays - startDow + 1 + i;
+      var dt = new Date(Date.UTC(y, m - 1, dnum));
+      cells.push({ iso: dt.toISOString().slice(0, 10), day: dnum, out: true });
+    }
+    for (var d = 1; d <= daysInMonth; d++) {
+      var iso = new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+      cells.push({ iso: iso, day: d, out: false });
+    }
+    while (cells.length % 7 !== 0) {
+      var n = cells.length - startDow - daysInMonth + 1;
+      var dt2 = new Date(Date.UTC(y, m + 1, n));
+      cells.push({ iso: dt2.toISOString().slice(0, 10), day: n, out: true });
+    }
+    var dow = [t("calendar.today")];
+    var html = '<div class="wrap page">' +
+      '<div class="page-head"><h1 class="page-title">' + esc(t("calendar.title")) + "</h1>" +
+      '<p class="page-sub">' + esc(t("calendar.subtitle")) + "</p></div>" +
+      '<div class="cal-toolbar"><span class="cal-month">' + esc(fmtMonth(y, m)) + "</span>" +
+      '<div class="cal-nav">' +
+      '<button class="btn btn-sm" type="button" data-act="cal-today">' + esc(t("calendar.today")) + "</button>" +
+      '<button class="btn btn-sm" type="button" data-act="cal-prev" aria-label="' + esc(t("calendar.prev")) + '">' + icon("chevron-left") + "</button>" +
+      '<button class="btn btn-sm" type="button" data-act="cal-next" aria-label="' + esc(t("calendar.next")) + '">' + icon("chevron-right") + "</button>" +
+      "</div></div>" +
+      '<div class="cal-wrap"><div class="cal-dow">' + ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>" +
+      '<div class="cal-grid">';
+    cells.forEach(function (c) {
+      var evs = byDate[c.iso] || [];
+      var cls = "cal-day" + (c.out ? " out" : "") + (c.iso === todayIso ? " today" : "") + (evs.length ? " has-ev" : "") + (state.cal.sel === c.iso ? " sel" : "");
+      html += '<button class="' + cls + '" type="button" data-act="cal-day" data-date="' + c.iso + '">' +
+        '<span class="dnum">' + c.day + "</span>" +
+        (evs.length ? '<span class="cal-dots">' + evs.slice(0, 3).map(function () { return '<span class="cdot"></span>'; }).join("") + "</span>" : "") +
+        "</button>";
+    });
+    html += "</div></div>";
+    var monthEvents = [];
+    for (var key in byDate) {
+      if (Object.prototype.hasOwnProperty.call(byDate, key) && key.slice(0, 7) === y + "-" + (m + 1 < 10 ? "0" : "") + (m + 1)) monthEvents.push(key);
+    }
+    monthEvents.sort();
+    var listed = [];
+    if (state.cal.sel) {
+      listed = (byDate[state.cal.sel] || []).slice();
+    } else {
+      monthEvents.forEach(function (iso) { listed = listed.concat(byDate[iso]); });
+    }
+    var head = state.cal.sel ? t("calendar.dayEvents", { date: fmtDateLong(state.cal.sel) }) : fmtMonth(y, m);
+    html += '<div class="event-list"><div class="event-head">' + esc(head) + "</div>";
+    if (!listed.length) {
+      html += '<div class="empty" style="border:0;padding:26px 16px"><p class="empty-text">' + esc(t("calendar.noEvents")) + "</p></div>";
+    } else {
+      listed.forEach(function (c) {
+        html += '<button class="event-row" type="button" data-act="open-row" data-id="' + esc(c.id) + '">' +
+          '<span class="event-date">' + esc(fmtDate(c.registrationDeadline)) + "</span>" +
+          '<span class="event-name">' + esc(c.name) + "</span>" +
+          '<span class="event-dot row-dead is-' + deadlineOf(c).state + '"><span class="dot"></span></span>' +
+          "</button>";
+      });
+    }
+    html += "</div>";
+    if (tba.length) {
+      html += '<div class="tba-section"><p class="tba-title">' + esc(t("calendar.undated")) + "</p>" +
+        '<p class="tba-sub">' + esc(t("calendar.undatedSub")) + '</p><div class="tba-list">';
+      tba.slice(0, 80).forEach(function (c) {
+        html += '<button class="tba-pill" type="button" data-act="open-row" data-id="' + esc(c.id) + '">' + esc(c.name) + "</button>";
+      });
+      html += "</div></div>";
+    }
+    html += "</div>";
+    view.innerHTML = html;
   }
 
-  function barsHTML(rows) {
+  /* ---------------- stats ---------------- */
+  function barRows(map, order) {
     var max = 1;
-    rows.forEach(function (r) { if (r.n > max) max = r.n; });
-    return rows.map(function (r) {
-      var pct = Math.max(2, Math.round(r.n / max * 100));
-      return "<div class='bar-row'><span class='bar-label' title='" + esc(r.label) + "'>" + esc(r.label) + "</span><span class='bar-track'><span class='bar-fill' style='width:" + pct + "%;--s-color:" + (r.color || "var(--accent)") + "'></span></span><span class='bar-value'>" + r.n + "</span></div>";
+    var entries = order ? order.map(function (k) { return [k, map[k] || 0]; }) : Object.keys(map).map(function (k) { return [k, map[k]]; });
+    entries.forEach(function (e) { if (e[1] > max) max = e[1]; });
+    return entries.map(function (e) {
+      var w = Math.round((e[1] / max) * 100);
+      return '<div class="bar-row"><span class="bar-label">' + esc(e[0]) + '</span><span class="bar-track"><span class="bar-fill" style="width:' + w + '%"></span></span><span class="bar-val">' + e[1] + "</span></div>";
     }).join("");
   }
-
-  function panelHTML(title, inner) {
-    return "<div class='panel'><div class='panel-title'>" + esc(title) + "</div><div class='bars'>" + inner + "</div></div>";
-  }
-
-  function statsHTML() {
-    var all = state.data;
-    var c = { open: 0, soon: 0, tba: 0, closed: 0 };
-    all.forEach(function (x) { c[deadlineInfo(x).key] += 1; });
-    var bySub = countBy(all, function (x) { return x.subjects; });
-    var byDiff = countBy(all, function (x) { return x.difficulty; });
-    var byFmt = countBy(all, function (x) { return x.format; });
-    var byReg = countBy(all, function (x) { return x.region; });
-    var byCountry = countBy(all, function (x) { return x.country || ""; });
-
-    var h = [];
-    h.push(pageHead(t("stats.title"), t("stats.subtitle")));
-    h.push("<div class='wrap page-body'>");
-    h.push("<div class='stats-cards'>");
-    [["stats.total", all.length], ["stats.open", c.open + c.soon], ["stats.soon", c.soon], ["stats.tba", c.tba]].forEach(function (s) {
-      h.push("<div class='stat-card'><div class='stat-num'>" + fmtNum(s[1]) + "</div><div class='stat-label'>" + esc(t(s[0])) + "</div></div>");
+  function renderStats() {
+    var total = state.data.length;
+    var open = state.data.filter(function (c) { var d = deadlineOf(c); return d.state === "open" || d.state === "soon"; }).length;
+    var soon = state.data.filter(function (c) { return deadlineOf(c).state === "soon"; }).length;
+    var tba = state.data.filter(function (c) { return !c.registrationDeadline; }).length;
+    var subj = {}, diff = {}, fmt = {}, region = {}, countries = {};
+    state.data.forEach(function (c) {
+      c.subjects.forEach(function (s) { subj[t("subject." + s)] = (subj[t("subject." + s)] || 0) + 1; });
+      diff[t("diff." + c.difficulty)] = (diff[t("diff." + c.difficulty)] || 0) + 1;
+      fmt[t("fmt." + c.format)] = (fmt[t("fmt." + c.format)] || 0) + 1;
+      var rn = c.region === "worldwide" ? t("region.worldwide") : t("region.restricted");
+      region[rn] = (region[rn] || 0) + 1;
+      if (c.country) countries[c.country] = (countries[c.country] || 0) + 1;
     });
-    h.push("</div><div class='stats-grid'>");
-
-    var subRows = SUBJECTS.filter(function (s) { return bySub[s]; }).map(function (s) {
-      return { label: t("subject." + s), n: bySub[s], color: SUBJECT_COLOR[s] };
-    }).sort(function (a, b) { return b.n - a.n; });
-    h.push(panelHTML(t("stats.bySubject"), barsHTML(subRows)));
-
-    h.push(panelHTML(t("stats.byDifficulty"), barsHTML(DIFFS.map(function (d) {
-      return { label: t("diff." + d), n: byDiff[d] || 0, color: DIFF_STYLE[d][0] };
-    }))));
-
-    h.push(panelHTML(t("stats.byFormat"), barsHTML(FORMATS.map(function (f) {
-      return { label: t("fmt." + f), n: byFmt[f] || 0 };
-    }))));
-
-    h.push(panelHTML(t("stats.byRegion"), barsHTML(["worldwide", "restricted"].map(function (r) {
-      return { label: t("region." + r), n: byReg[r] || 0 };
-    }))));
-
-    var top = Object.keys(byCountry).filter(function (k) { return k; }).map(function (k) {
-      return { label: k, n: byCountry[k] };
-    }).sort(function (a, b) { return b.n - a.n; }).slice(0, 10);
-    h.push("<div class='panel'><div class='panel-title'>" + esc(t("stats.topCountries")) + "</div><div class='country-list'>" +
-      top.map(function (r) { return "<span class='country-pill'>" + esc(r.label) + " <b>" + r.n + "</b></span>"; }).join("") + "</div></div>");
-
-    h.push("</div></div>");
-    return h.join("");
-  }
-
-  /* ---------- saved ---------- */
-  function savedHTML() {
-    var list = state.saved.map(function (id) { return state.byId[id]; }).filter(Boolean).reverse();
-    var h = [pageHead(t("saved.title"), t("saved.subtitle"))];
-    h.push("<div class='wrap page-body'>");
-    if (!list.length) {
-      h.push(emptyHTML(t("saved.empty"), "", t("saved.emptyCta"), "go-browse"));
-    } else {
-      h.push("<p class='results-count' style='margin-bottom:16px'>" + esc(t("saved.count", { n: fmtNum(list.length) })) + "</p>");
-      h.push("<div class='results-grid'>" + list.map(cardHTML).join("") + "</div>");
-    }
-    h.push("</div>");
-    return h.join("");
-  }
-
-  /* ---------- compare ---------- */
-  function cmpCell(value) {
-    return value ? esc(value) : "<span style='color:var(--faint)'>" + esc(t("compare.none")) + "</span>";
-  }
-
-  function compareHTML() {
-    var list = state.compare.map(function (id) { return state.byId[id]; }).filter(Boolean);
-    var h = [pageHead(t("compare.title"), t("compare.subtitle"))];
-    h.push("<div class='wrap page-body'>");
-    if (!list.length) {
-      h.push("<div class='compare-empty'>" + icon("i-columns") + "<div class='empty-title'>" + esc(t("compare.empty")) + "</div><p class='prose' style='margin:6px auto 16px'>" + esc(t("compare.emptyHint")) + "</p><button type='button' class='btn' data-act='go-browse'>" + esc(t("nav.browse")) + "</button></div>");
-      h.push("</div>");
-      return h.join("");
-    }
-    h.push("<div class='compare-scroll'><table class='compare-table'><thead><tr><th></th>");
-    list.forEach(function (c) {
-      h.push("<th><div class='compare-col-head'><a href='#/c/" + esc(c.id) + "'>" + esc(c.name) + "</a><button type='button' class='compare-remove' data-act='compare-remove' data-id='" + esc(c.id) + "'>" + esc(t("compare.remove")) + "</button></div></th>");
-    });
-    h.push("</tr></thead><tbody>");
-
-    function row(label, fn) {
-      h.push("<tr><th>" + esc(label) + "</th>");
-      list.forEach(function (c) { h.push("<td>" + fn(c) + "</td>"); });
-      h.push("</tr>");
-    }
-    row(t("compare.subject"), function (c) { return c.subjects.map(function (s) { return esc(t("subject." + s)); }).join("<br>"); });
-    row(t("compare.difficulty"), function (c) { return cmpCell(t("diff." + c.difficulty)); });
-    row(t("compare.format"), function (c) { return cmpCell(t("fmt." + c.format)); });
-    row(t("compare.team"), function (c) { return cmpCell(teamText(c)); });
-    row(t("compare.ages"), function (c) { return cmpCell(agesText(c)); });
-    row(t("compare.region"), function (c) { return c.region === "worldwide" ? cmpCell(t("region.worldwide")) : "<span title='" + esc(c.regionNote) + "'>" + esc(t("region.restricted")) + "</span>"; });
-    row(t("compare.fee"), function (c) { return cmpCell(money(c)); });
-    row(t("compare.deadline"), function (c) {
-      var st = deadlineInfo(c);
-      return "<span class='status-dot " + st.key + "' style='display:inline-block;margin-right:5px'></span>" + cmpCell(deadlineMain(c));
-    });
-    row(t("compare.prizes"), function (c) { return cmpCell(c.prizes); });
-    row(t("compare.rounds"), function (c) { return cmpCell(c.rounds); });
-    row(t("compare.prep"), function (c) { return c.prepHours != null ? esc(t("detail.prepHours", { n: c.prepHours })) : cmpCell(""); });
-    row(t("compare.website"), function (c) {
-      return c.url ? "<a class='link-item' style='padding:4px 8px' href='" + esc(c.url) + "' target='_blank' rel='noopener'>" + esc(t("detail.official")) + icon("i-external") + "</a>" : cmpCell("");
-    });
-    h.push("</tbody></table></div>");
-    if (list.length < 2) h.push("<p class='result-foot'>" + esc(t("compare.emptyHint")) + "</p>");
-    h.push("</div>");
-    return h.join("");
-  }
-
-  function notFoundHTML() {
-    return pageHead(t("notfound.title"), t("notfound.text")) +
-      "<div class='wrap page-body'>" + emptyHTML(t("notfound.title"), t("notfound.text"), t("notfound.cta"), "go-browse") + "</div>";
-  }
-
-  function errorHTML() {
-    return pageHead(t("common.error"), t("common.errorHint")) +
-      "<div class='wrap page-body'><div class='notice'>" + icon("i-close") + "<span>" + esc(t("common.errorHint")) + "</span></div>" +
-      "<button type='button' class='btn' style='margin-top:18px' data-act='retry'>" + esc(t("common.retry")) + "</button></div>";
-  }
-
-  /* ---------- chrome ---------- */
-  function applyChrome() {
-    document.documentElement.lang = state.lang;
-    document.documentElement.setAttribute("data-theme", state.theme);
-    $$("[data-i18n]").forEach(function (node) {
-      node.textContent = t(node.getAttribute("data-i18n"));
-    });
-    $$("[data-i18n-aria]").forEach(function (node) {
-      node.setAttribute("aria-label", t(node.getAttribute("data-i18n-aria")));
-    });
-    var themeBtn = document.getElementById("theme-toggle");
-    if (themeBtn) {
-      themeBtn.setAttribute("aria-label", t("theme.toggle"));
-      themeBtn.setAttribute("title", t("theme.toggle"));
-    }
-    var sel = document.getElementById("lang-select");
-    if (sel) sel.value = state.lang;
-    var active = state.route.name === "detail" ? "browse" : state.route.name;
-    $$("[data-nav]").forEach(function (a) {
-      a.classList.toggle("active", a.getAttribute("data-nav") === active);
-    });
-  }
-
-  function updateFooter() {
-    var el = document.getElementById("footer-updated");
-    if (!el) return;
-    var max = "";
-    state.data.forEach(function (c) { if (c.verified > max) max = c.verified; });
-    el.textContent = max ? t("footer.updated", { date: fmtDate(max) }) : "";
-  }
-
-  function updateSaveUI() {
-    $$("[data-act='save']").forEach(function (btn) {
-      var id = btn.getAttribute("data-id");
-      var on = state.saved.indexOf(id) >= 0;
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-      if (btn.classList.contains("card-save")) btn.classList.toggle("is-saved", on);
-      if (btn.id === "detail-save") btn.classList.toggle("is-saved", on);
-    });
-    var label = document.getElementById("detail-save-label");
-    var detailBtn = document.getElementById("detail-save");
-    if (label && detailBtn) label.textContent = t(state.saved.indexOf(detailBtn.getAttribute("data-id")) >= 0 ? "detail.saved" : "detail.save");
-  }
-
-  function updateCompareUI() {
-    var n = state.compare.length;
-    var bar = document.getElementById("compare-bar");
-    var cnt = document.getElementById("compare-count");
-    var show = n > 0 && state.route.name !== "compare";
-    if (bar) {
-      bar.hidden = !show;
-      bar.classList.toggle("show", show);
-    }
-    if (cnt) cnt.textContent = t("compare.bar", { n: n });
-    $$("[data-act='compare']").forEach(function (btn) {
-      var id = btn.getAttribute("data-id");
-      var on = state.compare.indexOf(id) >= 0;
-      btn.setAttribute("aria-pressed", on ? "true" : "false");
-      if (btn.classList.contains("card-cmp")) btn.classList.toggle("is-on", on);
-      if (btn.id === "detail-compare") btn.classList.toggle("active", on);
-    });
-    var lbl = document.getElementById("detail-compare-label");
-    var cmpBtn = document.getElementById("detail-compare");
-    if (lbl && cmpBtn) lbl.textContent = t(state.compare.indexOf(cmpBtn.getAttribute("data-id")) >= 0 ? "detail.addedCompare" : "detail.addCompare");
-  }
-
-  function toast(msg) {
-    var el = document.getElementById("toast");
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add("show");
-    clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2200);
-  }
-
-  /* ---------- mutations ---------- */
-  function toggleSave(id) {
-    var i = state.saved.indexOf(id);
-    if (i >= 0) { state.saved.splice(i, 1); toast(t("toast.removed")); }
-    else { state.saved.push(id); toast(t("toast.saved")); }
-    lsWrite("saved", state.saved);
-    updateSaveUI();
-    if (state.route.name === "saved") render();
-  }
-
-  function toggleCompare(id) {
-    var i = state.compare.indexOf(id);
-    if (i >= 0) { state.compare.splice(i, 1); toast(t("toast.compareRemoved")); }
-    else {
-      if (state.compare.length >= 3) { toast(t("toast.compareLimit")); return; }
-      state.compare.push(id);
-      toast(t("toast.compareAdded"));
-    }
-    lsWrite("compare", state.compare);
-    updateCompareUI();
-    if (state.route.name === "compare") render();
-  }
-
-  function toggleChip(group, value) {
-    var f = state.filters;
-    if (group === "team") {
-      f.team = f.team === value ? "" : value;
-    } else {
-      var arr = f[group];
-      var i = arr.indexOf(value);
-      if (i >= 0) arr.splice(i, 1); else arr.push(value);
-    }
-    state.shown = PAGE_SIZE;
-    refreshFilters();
-  }
-
-  function clearFilters() {
-    state.filters = { subjects: [], difficulty: [], format: [], team: "", worldwide: false, free: false, gradeSystem: "age", gradeValue: "" };
-    state.q = "";
-    state.shown = PAGE_SIZE;
-    render();
-  }
-
-  /* ---------- filters drawer ---------- */
-  function openFilters() {
-    document.body.classList.add("filters-open", "no-scroll");
-    var ov = document.getElementById("drawer-overlay");
-    if (ov) ov.hidden = false;
-  }
-  function closeFilters() {
-    document.body.classList.remove("filters-open", "no-scroll");
-    var ov = document.getElementById("drawer-overlay");
-    if (ov) ov.hidden = true;
-  }
-
-  /* ---------- routing ---------- */
-  function parseHash() {
-    var raw = (window.location.hash || "").replace(/^#/, "");
-    if (!raw || raw === "/") return { name: "browse" };
-    var parts = raw.split("/").filter(Boolean);
-    if (parts[0] === "c" && parts[1]) return { name: "detail", id: decodeURIComponent(parts[1]) };
-    if (["calendar", "stats", "saved", "compare"].indexOf(parts[0]) >= 0) return { name: parts[0] };
-    return { name: "browse" };
-  }
-
-  function render() {
-    var view = document.getElementById("view");
-    if (!view) return;
-    if (!state.ready) { view.innerHTML = state.error ? errorHTML() : "<div class='spinner'></div>"; return; }
-    var r = state.route;
-    var html = "";
-    if (r.name === "browse") html = browseHTML();
-    else if (r.name === "detail") html = detailHTML(state.byId[r.id]);
-    else if (r.name === "calendar") html = calendarHTML();
-    else if (r.name === "stats") html = statsHTML();
-    else if (r.name === "saved") html = savedHTML();
-    else if (r.name === "compare") html = compareHTML();
-    else html = notFoundHTML();
+    var subjOrder = Object.keys(subj).sort(function (a, b) { return subj[b] - subj[a]; });
+    var countryOrder = Object.keys(countries).sort(function (a, b) { return countries[b] - countries[a]; }).slice(0, 10);
+    var html = '<div class="wrap page">' +
+      '<div class="page-head"><h1 class="page-title">' + esc(t("stats.title")) + "</h1>" +
+      '<p class="page-sub">' + esc(t("stats.subtitle")) + "</p></div>" +
+      '<div class="stat-cards">' +
+      '<div class="stat-card"><div class="stat-num">' + total + '</div><div class="stat-label">' + esc(t("stats.total")) + "</div></div>" +
+      '<div class="stat-card"><div class="stat-num">' + open + '</div><div class="stat-label">' + esc(t("stats.open")) + "</div></div>" +
+      '<div class="stat-card"><div class="stat-num">' + soon + '</div><div class="stat-label">' + esc(t("stats.soon")) + "</div></div>" +
+      '<div class="stat-card"><div class="stat-num">' + tba + '</div><div class="stat-label">' + esc(t("stats.tba")) + "</div></div>" +
+      "</div>" +
+      '<div class="stat-grid">' +
+      '<div class="panel-card"><div class="panel-title">' + esc(t("stats.bySubject")) + '</div><div class="bars">' + barRows(subj, subjOrder) + "</div></div>" +
+      '<div class="panel-card"><div class="panel-title">' + esc(t("stats.byDifficulty")) + '</div><div class="bars">' + barRows(diff, DIFFS.map(function (d) { return t("diff." + d); })) + "</div></div>" +
+      '<div class="panel-card"><div class="panel-title">' + esc(t("stats.byFormat")) + '</div><div class="bars">' + barRows(fmt, FORMATS.map(function (m) { return t("fmt." + m); })) + "</div></div>" +
+      '<div class="panel-card"><div class="panel-title">' + esc(t("stats.byRegion")) + '</div><div class="bars">' + barRows(region) + "</div></div>" +
+      '<div class="panel-card"><div class="panel-title">' + esc(t("stats.topCountries")) + '</div><div class="country-list">' +
+      countryOrder.map(function (c) { return '<span class="country-pill">' + esc(c) + "<span>" + countries[c] + "</span></span>"; }).join("") +
+      "</div></div></div></div>";
     view.innerHTML = html;
-    applyChrome();
-    updateSaveUI();
-    updateCompareUI();
-    updateFooter();
-    var cur = r.name === "detail" ? state.byId[r.id] : null;
-    var titles = { browse: t("nav.browse"), calendar: t("calendar.title"), stats: t("stats.title"), saved: t("saved.title"), compare: t("compare.title"), detail: cur ? cur.name : t("notfound.title") };
-    document.title = "WC WebComp \u2014 " + (titles[r.name] || t("nav.browse"));
   }
 
-  function go(hash) {
-    if (window.location.hash === hash) { render(); return; }
-    window.location.hash = hash;
+  /* ---------------- saved ---------------- */
+  function renderSaved() {
+    var list = state.saved.map(function (id) { return state.byId[id]; }).filter(Boolean);
+    var html = '<div class="wrap page"><div class="page-head"><h1 class="page-title">' + esc(t("saved.title")) + "</h1>" +
+      '<p class="page-sub">' + esc(t("saved.subtitle")) + "</p></div>";
+    if (!list.length) {
+      html += '<div class="empty" style="margin-top:24px">' + icon("bookmark") +
+        '<p class="empty-title">' + esc(t("saved.empty")) + "</p>" +
+        '<a class="btn" href="#/">' + esc(t("saved.emptyCta")) + "</a></div>";
+    } else {
+      html += '<div class="results-head"><span class="results-count">' + countHTML("saved.count", list.length) + "</span></div>";
+      html += '<div class="list">' + rowsHTML(list) + "</div>";
+    }
+    html += "</div>";
+    view.innerHTML = html;
   }
 
-  function focusSearch() {
-    if (state.route.name !== "browse") {
-      go("#/");
-      setTimeout(function () {
-        var q = document.getElementById("q");
-        if (q) q.focus();
-      }, 60);
+  /* ---------------- compare ---------------- */
+  function renderCompare() {
+    var list = state.compare.map(function (id) { return state.byId[id]; }).filter(Boolean);
+    var html = '<div class="wrap page"><div class="page-head"><h1 class="page-title">' + esc(t("compare.title")) + "</h1>" +
+      '<p class="page-sub">' + esc(t("compare.subtitle")) + "</p></div>";
+    if (list.length < 2) {
+      html += '<div class="empty compare-empty">' + icon("columns") +
+        '<p class="empty-title">' + esc(t("compare.empty")) + "</p>" +
+        '<p class="empty-text">' + esc(t("compare.emptyHint")) + "</p>" +
+        '<a class="btn" href="#/">' + esc(t("nav.browse")) + "</a></div></div>";
+      view.innerHTML = html;
       return;
     }
-    var q = document.getElementById("q");
-    if (q) { q.focus(); q.select(); }
+    var rows = [
+      ["compare.subject", function (c) { return c.subjects.map(function (s) { return t("subject." + s); }).join(", "); }],
+      ["compare.difficulty", function (c) { return t("diff." + c.difficulty); }],
+      ["compare.format", function (c) { return t("fmt." + c.format); }],
+      ["compare.team", function (c) { return t("team." + c.team) + (c.teamSize ? " \u00b7 " + c.teamSize : ""); }],
+      ["compare.ages", function (c) { return c.ageMin != null && c.ageMax != null ? t("grade.ageBand", { a: c.ageMin, b: c.ageMax }) : t("common.any"); }],
+      ["compare.region", function (c) { return c.region === "worldwide" ? t("region.worldwide") : t("region.restricted"); }],
+      ["compare.fee", function (c) { return money(c); }, true],
+      ["compare.deadline", function (c) { return deadlineLabel(c); }, true],
+      ["compare.prizes", function (c) { return c.prizes || "\u2014"; }],
+      ["compare.rounds", function (c) { return c.rounds || "\u2014"; }],
+      ["compare.prep", function (c) { return c.prepHours != null ? t("detail.prepHours", { n: c.prepHours }) : "\u2014"; }]
+    ];
+    html += '<div class="compare-wrap"><table class="compare-table"><thead><tr><th class="cmp-label"></th>';
+    list.forEach(function (c) {
+      html += '<th class="cmp-col">' + esc(c.name) +
+        '<button class="cmp-remove" type="button" data-act="compare-remove" data-id="' + esc(c.id) + '">' + esc(t("compare.remove")) + "</button></th>";
+    });
+    html += "</tr></thead><tbody>";
+    rows.forEach(function (r) {
+      html += '<tr><th class="cmp-label">' + esc(t(r[0])) + "</th>";
+      list.forEach(function (c) {
+        html += '<td class="cmp-val' + (r[2] ? " mono" : "") + '">' + esc(r[1](c)) + "</td>";
+      });
+      html += "</tr>";
+    });
+    html += '<tr><th class="cmp-label">' + esc(t("compare.website")) + "</th>";
+    list.forEach(function (c) {
+      html += '<td class="cmp-val"><a class="d-link" href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(t("detail.official")) + icon("external") + "</a></td>";
+    });
+    html += "</tr></tbody></table></div></div>";
+    view.innerHTML = html;
   }
 
-  /* ---------- theme / language ---------- */
-  function setTheme(value) {
-    state.theme = value;
-    document.documentElement.setAttribute("data-theme", value);
-    lsWrite("theme", value);
-    var meta = document.querySelector("meta[name='color-scheme']");
-    if (meta) meta.setAttribute("content", value === "dark" ? "dark" : "light dark");
+  /* ---------------- drawer ---------------- */
+  function drawerBadges(c) {
+    var b = c.subjects.map(function (s) { return '<span class="pill">' + esc(t("subject." + s)) + "</span>"; });
+    b.push('<span class="pill">' + esc(t("diff." + c.difficulty)) + "</span>");
+    b.push('<span class="pill">' + esc(t("fmt." + c.format)) + "</span>");
+    b.push('<span class="pill">' + esc(c.region === "worldwide" ? t("region.worldwide") : t("region.restricted")) + "</span>");
+    return b.join("");
+  }
+  function fact(label, value, mono) {
+    return '<div class="d-fact"><dt>' + esc(label) + '</dt><dd' + (mono ? ' class="mono"' : "") + ">" + esc(value) + "</dd></div>";
+  }
+  function renderDrawer() {
+    var c = state.drawerId ? state.byId[state.drawerId] : null;
+    var host = document.getElementById("drawer-content");
+    if (!host) return;
+    if (!c) { host.innerHTML = ""; return; }
+    var dl = deadlineOf(c);
+    var dates = "";
+    dates += fact(t("detail.regDeadline"), c.registrationDeadline ? fmtDate(c.registrationDeadline) : t("row.tba"), true);
+    if (c.eventDate) dates += fact(t("detail.eventDate"), fmtDate(c.eventDate), true);
+    if (c.resultsDate) dates += fact(t("detail.resultsDate"), fmtDate(c.resultsDate), true);
+    var papers = c.pastPapers.length ? c.pastPapers.map(function (p) {
+      return '<a class="d-link" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.label || "Past papers") + icon("external") + "</a>";
+    }).join("") : "";
+    var related = state.data.filter(function (x) {
+      return x.id !== c.id && x.subjects.some(function (s) { return c.subjects.indexOf(s) >= 0; });
+    }).slice(0, 3);
+    var age = c.ageMin != null && c.ageMax != null ? t("grade.ageBand", { a: c.ageMin, b: c.ageMax }) : (c.ageMin != null ? String(c.ageMin) + "+" : (c.ageMax != null ? "\u2264" + c.ageMax : t("common.any")));
+    var saved = state.saved.indexOf(c.id) >= 0;
+    var compared = state.compare.indexOf(c.id) >= 0;
+    host.innerHTML =
+      '<div class="drawer-head"><span class="drawer-head-label">' + esc(t("nav.browse")) + "</span>" +
+      '<button class="icon-btn drawer-close" type="button" data-act="drawer-close" aria-label="' + esc(t("common.close")) + '">' + icon("close") + "</button></div>" +
+      '<div class="drawer-body">' +
+      '<h2 class="drawer-title" id="drawer-title">' + esc(c.name) + "</h2>" +
+      '<p class="drawer-org">' + esc([c.organiser, c.country].filter(Boolean).join(" \u00b7 ")) + "</p>" +
+      '<div class="drawer-badges">' + drawerBadges(c) + "</div>" +
+      '<div class="drawer-actions">' +
+      '<a class="btn btn-primary" href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(t("detail.official")) + icon("arrow-up-right") + "</a>" +
+      '<button class="btn" type="button" data-act="drawer-save" data-id="' + esc(c.id) + '" aria-pressed="' + (saved ? "true" : "false") + '">' + icon("bookmark") + "<span>" + esc(saved ? t("detail.saved") : t("detail.save")) + "</span></button>" +
+      '<button class="btn" type="button" data-act="drawer-compare" data-id="' + esc(c.id) + '" aria-pressed="' + (compared ? "true" : "false") + '">' + icon("columns") + "<span>" + esc(compared ? t("detail.addedCompare") : t("detail.addCompare")) + "</span></button>" +
+      "</div>" +
+      (c.description ? '<div class="d-section"><h3 class="d-section-title">' + esc(t("detail.about")) + '</h3><p class="d-text">' + esc(c.description) + "</p></div>" : "") +
+      '<div class="d-section"><h3 class="d-section-title">' + esc(t("detail.eligibility")) + "</h3><dl class=\"d-facts\">" +
+      fact(t("detail.age"), age) +
+      fact(t("detail.entry"), t("team." + c.team) + (c.teamSize ? " \u00b7 " + c.teamSize : "")) +
+      fact(t("detail.regionNote"), c.region === "worldwide" ? t("region.worldwide") : (c.regionNote || t("region.restricted"))) +
+      "</dl></div>" +
+      '<div class="d-section"><h3 class="d-section-title">' + esc(t("detail.rounds")) + "</h3>" +
+      '<p class="d-text">' + esc(c.rounds || "\u2014") + "</p>" +
+      (c.syllabus ? '<p class="d-text" style="margin-top:8px">' + esc(t("detail.syllabus")) + ": " + esc(c.syllabus) + "</p>" : "") +
+      "</div>" +
+      '<div class="d-section"><h3 class="d-section-title">' + esc(t("detail.prizes")) + '</h3><p class="d-text">' + esc(c.prizes || "\u2014") + "</p></div>" +
+      '<div class="d-section"><h3 class="d-section-title">' + esc(t("detail.dates")) + '</h3><dl class="d-facts">' + dates + "</dl></div>" +
+      '<div class="d-section"><h3 class="d-section-title">' + esc(t("detail.fee")) + "</h3><dl class=\"d-facts\">" +
+      fact(t("detail.fee"), money(c), true) +
+      (c.feeNote ? '<div class="d-fact d-fact-note"><dd>' + esc(c.feeNote) + "</dd></div>" : "") +
+      fact(t("detail.prep"), c.prepHours != null ? t("detail.prepHours", { n: c.prepHours }) : "\u2014", true) +
+      "</dl></div>" +
+      (papers ? '<div class="d-section"><h3 class="d-section-title">' + esc(t("detail.pastPapers")) + '</h3><div class="d-links">' + papers + "</div></div>" : "") +
+      '<div class="d-section"><h3 class="d-section-title">' + esc(t("detail.organiser")) + "</h3><dl class=\"d-facts\">" +
+      fact(t("detail.organiser"), c.organiser || "\u2014") +
+      fact(t("detail.country"), c.country || "\u2014") +
+      "</dl></div>" +
+      '<div class="d-section"><h3 class="d-section-title">' + esc(t("detail.source")) + '</h3><div class="d-links">' +
+      (c.url ? '<a class="d-link" href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(t("detail.official")) + icon("external") + "</a>" : "") +
+      (c.sourceUrl ? '<a class="d-link" href="' + esc(c.sourceUrl) + '" target="_blank" rel="noopener">' + esc(t("detail.source")) + icon("external") + "</a>" : "") +
+      "</div></div>" +
+      (related.length ? '<div class="d-section"><h3 class="d-section-title">' + esc(t("detail.related")) + '</h3><div class="d-links">' +
+        related.map(function (x) {
+          return '<button class="d-link" type="button" data-act="open-row" data-id="' + esc(x.id) + '"><span>' + esc(x.name) + '</span><span class="d-status is-' + deadlineOf(x).state + '"><span class="dot"></span>' + esc(deadlineLabel(x)) + "</span></button>";
+        }).join("") + "</div></div>" : "") +
+      '<div class="d-note">' + esc(t("detail.verified", { date: fmtDate(c.verified) })) + " \u00b7 " + esc(t("detail.report")) + "</div>" +
+      "</div>";
+  }
+  function showDrawer(id) {
+    if (!state.byId[id]) return;
+    state.drawerId = id;
+    state.lastFocus = document.activeElement;
+    renderDrawer();
+    var d = document.getElementById("drawer");
+    d.hidden = false;
+    document.body.classList.add("drawer-open");
+    var panel = d.querySelector(".drawer-panel");
+    if (panel && panel.focus) panel.focus();
+    else { var close = d.querySelector(".drawer-close"); if (close) close.focus(); }
+  }
+  function hideDrawer() {
+    var d = document.getElementById("drawer");
+    if (!d) return;
+    d.hidden = true;
+    document.body.classList.remove("drawer-open");
+    if (state.lastFocus && state.lastFocus.focus) { try { state.lastFocus.focus(); } catch (e) {} }
+    state.drawerId = null;
   }
 
-  function detectTheme() {
-    return "light";
+  /* ---------------- palette ---------------- */
+  function paletteActions() {
+    return [
+      { key: "browse", label: t("nav.browse"), icon: "search" },
+      { key: "calendar", label: t("nav.calendar"), icon: "calendar" },
+      { key: "stats", label: t("nav.stats"), icon: "chart" },
+      { key: "saved", label: t("nav.saved"), icon: "bookmark" },
+      { key: "compare", label: t("nav.compare"), icon: "columns" },
+      { key: "theme", label: t("theme.toggle"), icon: "moon" },
+      { key: "clear", label: t("results.clear"), icon: "close" }
+    ];
+  }
+  function renderPalette() {
+    var q = state.pal.q.trim().toLowerCase();
+    var comps = state.data.filter(function (c) {
+      if (!q) return deadlineOf(c).state === "soon" || deadlineOf(c).state === "open";
+      return (c.name + " " + c.organiser + " " + c.country).toLowerCase().indexOf(q) >= 0;
+    });
+    comps = sortList(comps).slice(0, 6);
+    var acts = paletteActions().filter(function (a) { return !q || a.label.toLowerCase().indexOf(q) >= 0; });
+    state.pal.items = [];
+    var html = "";
+    if (comps.length) {
+      html += '<div class="pal-group-title">' + esc(t("palette.competitions")) + "</div>";
+      comps.forEach(function (c) {
+        var idx = state.pal.items.length;
+        state.pal.items.push({ type: "comp", id: c.id });
+        html += '<button class="pal-item' + (idx === state.pal.idx ? " sel" : "") + '" type="button" data-act="pal-pick" data-idx="' + idx + '">' +
+          '<span class="pal-main"><span class="pal-name">' + esc(c.name) + '</span><span class="pal-sub">' + esc([c.organiser, c.country].filter(Boolean).join(" \u00b7 ")) + "</span></span>" +
+          '<span class="pal-meta">' + esc(deadlineLabel(c)) + "</span></button>";
+      });
+    }
+    if (acts.length) {
+      html += '<div class="pal-group-title">' + esc(t("palette.actions")) + "</div>";
+      acts.forEach(function (a) {
+        var idx = state.pal.items.length;
+        state.pal.items.push({ type: "action", key: a.key });
+        html += '<button class="pal-item' + (idx === state.pal.idx ? " sel" : "") + '" type="button" data-act="pal-pick" data-idx="' + idx + '">' +
+          icon(a.icon) + '<span class="pal-main"><span class="pal-name">' + esc(a.label) + "</span></span></button>";
+      });
+    }
+    if (!html) html = '<div class="pal-empty">' + esc(t("palette.empty")) + "</div>";
+    var res = document.getElementById("palette-results");
+    res.innerHTML = html;
+    if (state.pal.idx >= state.pal.items.length) state.pal.idx = 0;
+    var hint = document.getElementById("palette-hint-text");
+    if (hint) hint.textContent = t("palette.hint");
+    var input = document.getElementById("palette-input");
+    if (input) input.placeholder = t("palette.placeholder");
+  }
+  function openPalette() {
+    state.pal.q = ""; state.pal.idx = 0;
+    var p = document.getElementById("palette");
+    p.hidden = false;
+    document.body.classList.add("palette-open");
+    var input = document.getElementById("palette-input");
+    input.value = "";
+    renderPalette();
+    input.focus();
+  }
+  function closePalette() {
+    var p = document.getElementById("palette");
+    if (!p || p.hidden) return;
+    p.hidden = true;
+    document.body.classList.remove("palette-open");
+    state.pal.open = false;
+  }
+  function paletteMove(delta) {
+    var n = state.pal.items.length;
+    if (!n) return;
+    state.pal.idx = (state.pal.idx + delta + n) % n;
+    renderPalette();
+    var sel = document.querySelector(".pal-item.sel");
+    if (sel) sel.scrollIntoView({ block: "nearest" });
+  }
+  function paletteActivate() {
+    var item = state.pal.items[state.pal.idx];
+    if (!item) return;
+    closePalette();
+    if (item.type === "comp") { openDrawerByHash(item.id); return; }
+    var k = item.key;
+    if (k === "browse") { location.hash = "#/"; }
+    else if (k === "calendar") { location.hash = "#/calendar"; }
+    else if (k === "stats") { location.hash = "#/stats"; }
+    else if (k === "saved") { location.hash = "#/saved"; }
+    else if (k === "compare") { location.hash = "#/compare"; }
+    else if (k === "theme") { setTheme(state.theme === "dark" ? "light" : "dark"); }
+    else if (k === "clear") { clearFilters(); }
   }
 
+  /* ---------------- navigation ---------------- */
+  function parseHash() {
+    var h = (location.hash || "").replace(/^#/, "");
+    if (h.indexOf("/c/") === 0) return { name: "detail", id: decodeURIComponent(h.slice(3)) };
+    if (h === "/calendar") return { name: "calendar", id: null };
+    if (h === "/stats") return { name: "stats", id: null };
+    if (h === "/saved") return { name: "saved", id: null };
+    if (h === "/compare") return { name: "compare", id: null };
+    return { name: "browse", id: null };
+  }
+  function openDrawerByHash(id) {
+    if (location.hash === "#/c/" + id) { showDrawer(id); return; }
+    if (state.route.name !== "detail" && !state.drawerId) state.drawerSource = location.hash || "#/";
+    location.hash = "#/c/" + id;
+  }
+  function closeDrawerByHash() {
+    if (state.drawerId) {
+      var back = state.drawerSource || "#/";
+      history.replaceState(null, "", back);
+      hideDrawer();
+      state.route = parseHash();
+      renderPage(state.route);
+    }
+  }
+
+  function renderPage(route) {
+    if (route.name === "calendar") renderCalendar();
+    else if (route.name === "stats") renderStats();
+    else if (route.name === "saved") renderSaved();
+    else if (route.name === "compare") renderCompare();
+    else renderBrowsePage();
+    updateCompareBar();
+    window.scrollTo(0, 0);
+  }
+  function renderBrowsePage() {
+    view.innerHTML = browseHTML();
+    refreshBrowse();
+    updateCompareBar();
+  }
+
+  function applyRoute() {
+    state.route = parseHash();
+    closePalette();
+    closeAllPops();
+    if (state.route.name === "detail") {
+      if (!state.byId[state.route.id]) { renderBrowsePage(); openNotFound(); return; }
+      if (!document.getElementById("browse-page")) renderBrowsePage();
+      showDrawer(state.route.id);
+    } else {
+      if (state.drawerId) hideDrawer();
+      renderPage(state.route);
+    }
+    applyChrome();
+  }
+  function openNotFound() {
+    var d = document.getElementById("drawer");
+    document.getElementById("drawer-content").innerHTML =
+      '<div class="drawer-head"><span class="drawer-head-label">WC WebComp</span><button class="icon-btn drawer-close" type="button" data-act="drawer-close" aria-label="Close">' + icon("close") + "</button></div>" +
+      '<div class="drawer-body"><h2 class="drawer-title">' + esc(t("notfound.title")) + "</h2>" +
+      '<p class="d-text" style="margin-top:10px">' + esc(t("notfound.text")) + "</p>" +
+      '<p style="margin-top:18px"><a class="btn" href="#/">' + esc(t("notfound.cta")) + "</a></p></div>";
+    d.hidden = false;
+    document.body.classList.add("drawer-open");
+    state.drawerId = "__missing";
+  }
+
+  /* ---------------- chrome / theme / language ---------------- */
+  function applyChrome() {
+    document.documentElement.setAttribute("data-theme", state.theme);
+    document.documentElement.setAttribute("lang", state.lang);
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+      el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+    });
+    document.querySelectorAll(".nav a").forEach(function (a) {
+      var key = a.getAttribute("data-nav");
+      if (key === state.route.name) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    var sel = document.getElementById("lang-select");
+    if (sel) sel.value = state.lang;
+    var fu = document.getElementById("footer-updated");
+    if (fu) {
+      var max = "";
+      state.data.forEach(function (c) { if (c.verified > max) max = c.verified; });
+      fu.textContent = max ? t("footer.updated", { date: fmtDate(max) }) : "";
+    }
+    updateCompareBar();
+    var pageName = state.route.name;
+    var label = pageName === "calendar" ? t("nav.calendar") : pageName === "stats" ? t("nav.stats") : pageName === "saved" ? t("nav.saved") : pageName === "compare" ? t("nav.compare") : t("nav.browse");
+    var title = "WC WebComp \u2014 " + label;
+    if (pageName === "detail" && state.byId[state.route.id]) title = state.byId[state.route.id].name + " \u2014 WC WebComp";
+    document.title = title;
+  }
+  function setTheme(theme) {
+    state.theme = theme;
+    lsWrite("theme", theme);
+    applyChrome();
+  }
+  function setLang(code) {
+    if (!WC.dicts[code]) code = "en";
+    state.lang = code;
+    lsWrite("lang", code);
+    state.data.forEach(function (c) { c._hay = null; });
+    applyChrome();
+    if (state.route.name === "detail") { renderDrawer(); renderBrowsePage(); }
+    else renderPage(state.route);
+  }
   function buildLangSelect() {
     var sel = document.getElementById("lang-select");
     if (!sel) return;
-    sel.innerHTML = window.WC.langs.map(function (l) {
-      return "<option value='" + l.code + "'>" + esc(l.label) + "</option>";
+    sel.innerHTML = WC.langs.map(function (l) {
+      return '<option value="' + l.code + '">' + esc(l.label) + "</option>";
     }).join("");
     sel.value = state.lang;
   }
 
-  function setLang(code) {
-    if (!window.WC.dicts[code]) return;
-    state.lang = code;
-    lsWrite("lang", code);
-    document.documentElement.lang = code;
-    applyChrome();
-    render();
+  /* ---------------- compare bar + toasts ---------------- */
+  function updateCompareBar() {
+    var bar = document.getElementById("compare-bar");
+    if (!bar) return;
+    var show = state.compare.length > 0 && state.route.name !== "compare";
+    bar.hidden = !show;
+    if (show) document.body.classList.add("has-compare");
+    else document.body.classList.remove("has-compare");
+    document.getElementById("compare-count").textContent = t("compare.bar", { n: state.compare.length });
+    document.getElementById("compare-open").textContent = t("compare.open");
+    document.getElementById("compare-clear").textContent = t("compare.clear");
+  }
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(function () { el.classList.remove("show"); }, 1900);
+  }
+  function toggleSave(id) {
+    var i = state.saved.indexOf(id);
+    if (i >= 0) { state.saved.splice(i, 1); showToast(t("toast.removed")); }
+    else { state.saved.push(id); showToast(t("toast.saved")); }
+    lsWrite("saved", state.saved);
+    if (state.route.name === "saved") renderPage(state.route);
+    if (state.drawerId === id) renderDrawer();
+  }
+  function toggleCompare(id) {
+    var i = state.compare.indexOf(id);
+    if (i >= 0) { state.compare.splice(i, 1); showToast(t("toast.compareRemoved")); }
+    else {
+      if (state.compare.length >= 3) { showToast(t("toast.compareLimit")); return; }
+      state.compare.push(id); showToast(t("toast.compareAdded"));
+    }
+    lsWrite("compare", state.compare);
+    updateCompareBar();
+    if (state.drawerId === id) renderDrawer();
+    if (state.route.name === "compare") renderPage(state.route);
+  }
+  function clearFilters() {
+    state.filters = { subjects: [], difficulty: [], format: [], team: "", region: "", fee: "", deadline: "", grade: "" };
+    state.shown = PAGE_SIZE;
+    if (document.getElementById("browse-page")) {
+      document.getElementById("browse-page").outerHTML = browseHTML();
+      refreshBrowse();
+    } else { location.hash = "#/"; }
+  }
+  function removeChip(id) {
+    var parts = id.split(":");
+    var key = parts[0], val = parts.slice(1).join(":");
+    var f = state.filters;
+    if (key === "subject") f.subjects = f.subjects.filter(function (s) { return s !== val; });
+    if (key === "diff") f.difficulty = f.difficulty.filter(function (s) { return s !== val; });
+    if (key === "fmt") f.format = f.format.filter(function (s) { return s !== val; });
+    if (key === "grade") f.grade = "";
+    if (key === "deadline") f.deadline = "";
+    if (key === "fee") f.fee = "";
+    if (key === "region") f.region = "";
+    if (key === "team") f.team = "";
+    syncFilterInputs();
+    refreshBrowse();
   }
 
-  /* ---------- events ---------- */
-  function bindEvents() {
-    document.addEventListener("click", function (ev) {
-      var el = ev.target.closest ? ev.target.closest("[data-act]") : null;
-      if (!el) return;
-      var act = el.getAttribute("data-act");
-      var id = el.getAttribute("data-id");
-      if (act === "open") {
-        if (ev.target.closest("button") && ev.target.closest("button") !== el) return;
-        if (!id) return;
-        go("#/c/" + id);
-      } else if (act === "save") {
-        ev.stopPropagation();
-        if (id) toggleSave(id);
-      } else if (act === "compare") {
-        ev.stopPropagation();
-        if (id) toggleCompare(id);
-      } else if (act === "chip") {
-        toggleChip(el.getAttribute("data-group"), el.getAttribute("data-value"));
-      } else if (act === "grade-system") {
-        state.filters.gradeSystem = el.getAttribute("data-value");
-        state.filters.gradeValue = "";
-        state.shown = PAGE_SIZE;
-        refreshFilters();
-      } else if (act === "clear-filters") {
-        clearFilters();
-      } else if (act === "go-browse") {
-        go("#/");
-      } else if (act === "open-filters") {
-        openFilters();
-      } else if (act === "close-filters") {
-        closeFilters();
-      } else if (act === "load-more") {
-        state.shown += PAGE_SIZE;
-        refreshResults();
-      } else if (act === "cal-prev") {
-        state.cal.m -= 1;
-        if (state.cal.m < 0) { state.cal.m = 11; state.cal.y -= 1; }
-        state.cal.sel = null;
-        render();
-      } else if (act === "cal-next") {
-        state.cal.m += 1;
-        if (state.cal.m > 11) { state.cal.m = 0; state.cal.y += 1; }
-        state.cal.sel = null;
-        render();
-      } else if (act === "cal-today") {
-        initCal();
-        render();
-      } else if (act === "cal-day") {
-        var date = el.getAttribute("data-date");
-        state.cal.sel = state.cal.sel === date ? null : date;
-        render();
-      } else if (act === "compare-remove") {
-        if (id) { state.compare = state.compare.filter(function (x) { return x !== id; }); lsWrite("compare", state.compare); render(); }
-      } else if (act === "retry") {
-        state.error = null;
-        state.ready = false;
-        render();
-        boot();
-      }
+  /* ---------------- filter popovers ---------------- */
+  function closeAllPops(except) {
+    document.querySelectorAll(".filter-pop").forEach(function (p) {
+      if (except && p.id === except) return;
+      p.hidden = true;
     });
-
-    document.addEventListener("change", function (ev) {
-      var el = ev.target;
-      if (el.id === "lang-select") { setLang(el.value); return; }
-      if (el.id === "sort") { state.sort = el.value; state.shown = PAGE_SIZE; refreshResults(); return; }
-      if (el.id === "grade-select") { state.filters.gradeValue = el.value; state.shown = PAGE_SIZE; refreshFilters(); return; }
-      var key = el.getAttribute("data-key");
-      if (key) {
-        state.filters[key] = el.checked;
-        state.shown = PAGE_SIZE;
-        refreshResults();
-      }
+    document.querySelectorAll(".fbtn[aria-expanded]").forEach(function (b) {
+      if (except && b.getAttribute("data-pop") === except.slice(4)) return;
+      b.setAttribute("aria-expanded", "false");
     });
+  }
+  function togglePop(key) {
+    var pop = document.getElementById("pop-" + key);
+    var btn = document.querySelector('.fbtn[data-pop="' + key + '"]');
+    if (!pop || !btn) return;
+    var opening = pop.hidden;
+    closeAllPops(opening ? pop.id : null);
+    pop.hidden = !opening;
+    btn.setAttribute("aria-expanded", opening ? "true" : "false");
+    if (opening) {
+      pop.scrollTop = 0;
+      var rect = pop.getBoundingClientRect();
+      if (rect.right > window.innerWidth - 8) pop.classList.add("pop-right");
+    }
+  }
+  function applyFilterInput(input) {
+    var scope = input.getAttribute("data-scope");
+    var val = input.value;
+    var f = state.filters;
+    if (scope === "subjects" || scope === "difficulty" || scope === "format") {
+      var arr = f[scope === "subjects" ? "subjects" : scope];
+      var i = arr.indexOf(val);
+      if (input.checked && i < 0) arr.push(val);
+      if (!input.checked && i >= 0) arr.splice(i, 1);
+    } else if (scope === "grade") f.grade = val;
+    else if (scope === "deadline") f.deadline = val;
+    else if (scope === "fee") f.fee = val;
+    else if (scope === "team") f.team = val;
+    else if (scope === "region") f.region = val;
+    refreshBrowse();
+  }
 
-    document.addEventListener("input", function (ev) {
-      var el = ev.target;
-      if (el.id === "q") {
-        state.q = el.value;
-        state.shown = PAGE_SIZE;
-        refreshResults();
-      }
-    });
-
-    document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape") { closeFilters(); return; }
-      var tag = (ev.target.tagName || "").toLowerCase();
-      if (ev.key === "/" && tag !== "input" && tag !== "textarea" && !ev.target.isContentEditable) {
-        ev.preventDefault();
-        focusSearch();
+  /* ---------------- events ---------------- */
+  function onClick(e) {
+    var actEl = e.target.closest("[data-act]");
+    if (actEl) {
+      var act = actEl.getAttribute("data-act");
+      if (act === "toggle-pop") { e.preventDefault(); togglePop(actEl.getAttribute("data-pop")); return; }
+      if (act === "chip-remove") { removeChip(actEl.getAttribute("data-chip")); return; }
+      if (act === "clear-filters") { clearFilters(); return; }
+      if (act === "load-more") { state.shown += PAGE_SIZE; refreshBrowse(); return; }
+      if (act === "drawer-close") { closeDrawerByHash(); return; }
+      if (act === "drawer-save") { toggleSave(actEl.getAttribute("data-id")); return; }
+      if (act === "drawer-compare") { toggleCompare(actEl.getAttribute("data-id")); return; }
+      if (act === "open-row") { e.preventDefault(); openDrawerByHash(actEl.getAttribute("data-id")); return; }
+      if (act === "cal-prev") { state.cal.m--; if (state.cal.m < 0) { state.cal.m = 11; state.cal.y--; } state.cal.sel = ""; renderCalendar(); return; }
+      if (act === "cal-next") { state.cal.m++; if (state.cal.m > 11) { state.cal.m = 0; state.cal.y++; } state.cal.sel = ""; renderCalendar(); return; }
+      if (act === "cal-today") { var n = new Date(); state.cal.y = n.getFullYear(); state.cal.m = n.getMonth(); state.cal.sel = ""; renderCalendar(); return; }
+      if (act === "cal-day") {
+        var date = actEl.getAttribute("data-date");
+        state.cal.sel = state.cal.sel === date ? "" : date;
+        renderCalendar();
         return;
       }
-      if ((ev.key === "Enter" || ev.key === " ") && ev.target.getAttribute && ev.target.getAttribute("data-act") === "open") {
-        ev.preventDefault();
-        go("#/c/" + ev.target.getAttribute("data-id"));
-      }
-    });
-
-    window.addEventListener("hashchange", function () {
-      state.route = parseHash();
-      state.shown = PAGE_SIZE;
-      closeFilters();
-      var ov = document.getElementById("drawer-overlay");
-      if (ov) ov.hidden = true;
-      render();
-      window.scrollTo(0, 0);
-    });
-
-    var themeBtn = document.getElementById("theme-toggle");
-    if (themeBtn) themeBtn.addEventListener("click", function () { setTheme(state.theme === "dark" ? "light" : "dark"); });
-    var jump = document.getElementById("search-jump");
-    if (jump) jump.addEventListener("click", focusSearch);
-    var ov2 = document.getElementById("drawer-overlay");
-    if (ov2) ov2.addEventListener("click", closeFilters);
-    var compareOpen = document.getElementById("compare-open");
-    if (compareOpen) compareOpen.addEventListener("click", function () { go("#/compare"); });
-    var compareClear = document.getElementById("compare-clear");
-    if (compareClear) compareClear.addEventListener("click", function () {
-      state.compare = [];
-      lsWrite("compare", []);
-      updateCompareUI();
-      if (state.route.name === "compare") render();
-    });
+      if (act === "compare-remove") { toggleCompare(actEl.getAttribute("data-id")); return; }
+      if (act === "pal-pick") { state.pal.idx = parseInt(actEl.getAttribute("data-idx"), 10); paletteActivate(); return; }
+      if (act === "retry") { location.reload(); return; }
+      if (act === "palette-close") { closePalette(); return; }
+    }
+    if (e.target.closest(".filter")) return;
+    if (e.target.closest(".palette")) return;
+    closeAllPops();
+    var row = e.target.closest(".row[data-id]");
+    if (row && !e.target.closest("a,button")) { openDrawerByHash(row.getAttribute("data-id")); }
   }
+  function onChange(e) {
+    var el = e.target;
+    if (el.id === "lang-select") { setLang(el.value); return; }
+    if (el.id === "sort") { state.sort = el.value; state.shown = PAGE_SIZE; refreshBrowse(); return; }
+    if (el.matches('.filter-pop input')) { applyFilterInput(el); }
+  }
+  function onInput(e) {
+    if (e.target.id === "search-input") { state.q = e.target.value; state.shown = PAGE_SIZE; debounceSearch(); return; }
+    if (e.target.id === "palette-input") {
+      state.pal.q = e.target.value;
+      state.pal.idx = 0;
+      renderPalette();
+    }
+  }
+  function onKeyDown(e) {
+    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); var p = document.getElementById("palette"); if (p.hidden) openPalette(); else closePalette(); return; }
+    if (e.key === "Escape") {
+      if (!document.getElementById("palette").hidden) { closePalette(); return; }
+      closeAllPops();
+      if (state.drawerId) { closeDrawerByHash(); return; }
+      return;
+    }
+    if (e.key === "/" && document.activeElement && !/input|textarea|select/i.test(document.activeElement.tagName)) {
+      if (document.getElementById("search-input")) { e.preventDefault(); document.getElementById("search-input").focus(); return; }
+    }
+    if (!document.getElementById("palette").hidden) {
+      if (e.key === "ArrowDown") { e.preventDefault(); paletteMove(1); return; }
+      if (e.key === "ArrowUp") { e.preventDefault(); paletteMove(-1); return; }
+      if (e.key === "Enter") { e.preventDefault(); paletteActivate(); return; }
+    }
+    if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest(".row[data-id]") && !e.target.closest("button,a")) {
+      e.preventDefault();
+      openDrawerByHash(e.target.closest(".row[data-id]").getAttribute("data-id"));
+    }
+  }
+  function onHash() { applyRoute(); }
 
-  /* ---------- boot ---------- */
-  function boot() {
+  /* ---------------- boot ---------------- */
+  function init() {
+    state.lang = lsRead("lang", "en");
+    if (!WC.dicts[state.lang]) state.lang = "en";
+    state.theme = lsRead("theme", "light");
+    state.saved = lsRead("saved", []);
+    state.compare = lsRead("compare", []);
+    if (!Array.isArray(state.saved)) state.saved = [];
+    if (!Array.isArray(state.compare)) state.compare = [];
+    state.route = parseHash();
+    state.drawerSource = state.route.name === "detail" ? "#/" : (location.hash || "#/");
+    buildLangSelect();
+    applyChrome();
+
+    document.getElementById("theme-toggle").addEventListener("click", function () { setTheme(state.theme === "dark" ? "light" : "dark"); });
+    document.getElementById("palette-open").addEventListener("click", openPalette);
+    document.getElementById("compare-open").addEventListener("click", function () { location.hash = "#/compare"; });
+    document.getElementById("compare-clear").addEventListener("click", function () { state.compare = []; lsWrite("compare", []); updateCompareBar(); if (state.route.name === "compare") renderPage(state.route); });
+
+    document.addEventListener("click", onClick);
+    document.addEventListener("change", onChange);
+    document.addEventListener("input", onInput);
+    document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("hashchange", onHash);
+
+    state.ready = false;
+    view.innerHTML = '<div class="wrap loading-state"><span class="spinner" aria-hidden="true"></span><span>' + esc(t("common.loading")) + "</span></div>";
     loadData().then(function (raw) {
       state.data = normalize(raw);
       state.byId = Object.create(null);
@@ -1270,30 +1282,15 @@
       lsWrite("saved", state.saved);
       lsWrite("compare", state.compare);
       state.ready = true;
-      render();
+      applyRoute();
+      if (state.route.name !== "detail") applyChrome();
     }).catch(function () {
       state.error = "load";
-      state.ready = false;
-      render();
+      view.innerHTML = '<div class="wrap page"><div class="empty" style="margin-top:60px">' +
+        '<p class="empty-title">' + esc(t("common.error")) + "</p>" +
+        '<p class="empty-text">' + esc(t("common.errorHint")) + "</p>" +
+        '<button class="btn" type="button" data-act="retry">' + esc(t("common.retry")) + "</button></div></div>";
     });
-  }
-
-  function init() {
-    state.lang = lsRead("lang", "en");
-    if (!window.WC.dicts[state.lang]) state.lang = "en";
-    state.theme = lsRead("theme", detectTheme());
-    state.saved = lsRead("saved", []) || [];
-    state.compare = lsRead("compare", []) || [];
-    if (!Array.isArray(state.saved)) state.saved = [];
-    if (!Array.isArray(state.compare)) state.compare = [];
-    state.route = parseHash();
-    setTheme(state.theme);
-    buildLangSelect();
-    bindEvents();
-    applyChrome();
-    state.ready = false;
-    render();
-    boot();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

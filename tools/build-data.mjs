@@ -34,6 +34,40 @@ function slug(s) {
   return s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
 }
+function prizeLabel(prizes) {
+  const s = str(prizes);
+  const low = s.toLowerCase();
+  if (!low) return "";
+  let best = 0;
+  let sym = "$";
+  const re = /(us\$|usd|\$|€|£)\s?([0-9][0-9,.]*)\s*(k|m)?/gi;
+  let m;
+  while ((m = re.exec(low))) {
+    let n = parseFloat(m[2].replace(/,/g, ""));
+    if (!Number.isFinite(n)) continue;
+    if (m[3] === "k") n *= 1000;
+    if (m[3] === "m") n *= 1000000;
+    if (n > best) {
+      best = n;
+      sym = /us\$|usd|\$/i.test(m[1]) ? "$" : m[1];
+    }
+  }
+  if (best >= 1000000) {
+    const v = best / 1000000;
+    return sym + (v % 1 === 0 ? v.toFixed(0) : v.toFixed(1)) + "M";
+  }
+  if (best >= 1000) return sym + Math.round(best / 1000) + "k";
+  if (best > 0) return sym + Math.round(best);
+  if (/scholarship/.test(low)) return "Scholarships";
+  if (/medal/.test(low)) return "Medals";
+  if (/troph/.test(low)) return "Trophy";
+  if (/certificate/.test(low)) return "Certificates";
+  if (/internship/.test(low)) return "Internship";
+  if (/publication|publish/.test(low)) return "Publication";
+  if (/cash|prize money|monetary/.test(low)) return "Cash prizes";
+  if (/recognition|award/.test(low)) return "Awards";
+  return "";
+}
 function urlKey(u) {
   try {
     const x = new URL(u);
@@ -143,6 +177,7 @@ for (const file of files) {
       feeCurrency: str(raw.feeCurrency),
       feeNote: str(raw.feeNote),
       prizes: str(raw.prizes),
+      prizeLabel: prizeLabel(raw.prizes),
       registrationDeadline: raw.registrationDeadline && isoOK(raw.registrationDeadline) ? raw.registrationDeadline : null,
       registrationNote: str(raw.registrationNote),
       eventDate: raw.eventDate && isoOK(raw.eventDate) ? raw.eventDate : null,
