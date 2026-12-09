@@ -35,17 +35,19 @@ Data and build tooling:
 - `tools/data-report.mjs` — field coverage, status/month counts, stale dates,
   duplicates, top gaps; `--json`, `--check`, `--strict`.
 - `tools/deadlines-ics.mjs`, `tools/prerender.mjs`, `tools/publish.mjs` — public
-  calendar, 165 static entry pages, sitemap/robots/llms, PWA assets, publish guard
-  and temp-build diff.
+  calendar, optional static entry pages, sitemap/robots/llms, PWA assets, publish
+  guard and temp-build diff. `publish` is compact by default; `--prerender` adds
+  the 165 entry pages.
 - `tests/core.test.js`, `package.json` (no dependencies), `site.config.json`,
   `manifest.webmanifest`, `sw.js`.
 - `README.md`, `CHANGELOG.md`, `ROADMAP.md`, `DATA-TODO.md`,
   `IMPLEMENTATION.md`.
 
 Generated: `data/competitions.json`, `data/competitions.data.js`, `docs/`
-(194 files, 1968 KB, including `docs/c/<id>/`, `docs/deadlines.ics`,
-`docs/sitemap.xml`). `docs/` was regenerated but not deployed and no git action was
-run.
+(29 files, 990 KB compact build: app shell, assets, data, `deadlines.ics`,
+manifest, service worker, home-only `sitemap.xml`/`robots.txt`/`llms.txt`). The
+optional `--prerender` build adds `docs/c/<id>/` and 165 sitemap URLs (194 files,
+1968 KB). `docs/` was regenerated but not deployed and no git action was run.
 
 ## Data
 
@@ -140,13 +142,16 @@ npm run check:links
 
 node tools/publish.mjs --allow-placeholder
 deadlines.ics: 41 confirmed future deadlines
-prerendered entry pages: 165
-docs/ ready: 194 files, 1968 KB
+static entry pages: skipped (compact build; pass --prerender to include them)
+docs/ ready: 29 files, 990 KB
 WARNING: placeholder siteUrl
 
 node tools/publish.mjs --allow-placeholder --check
 publish --check: docs/ is up to date
 ```
+
+Compact publish QA (2026-12-10): 29 files, no `docs/c/`, one sitemap URL, no
+per-entry `llms.txt` links; all browser checks below pass with 0 console errors.
 
 Browser pass (headless Chrome, 1440×1000 and 390×844, http and `file://`):
 
@@ -195,8 +200,9 @@ Browser pass (headless Chrome, 1440×1000 and 390×844, http and `file://`):
 - **Dates age** — the dataset is a 2026-12-09/10 snapshot. Confirmed dates and
   eligibility must be rechecked before each admissions cycle; 120 entries still
   have no confirmed date.
-- **Static pages drift** — `docs/` is generated. Editing `research/` without
-  rebuilding leaves the site stale; `publish --check` catches it.
+- **Generated docs drift** — `docs/` is generated. Editing `research/` without
+  rebuilding leaves the site stale; `publish --check` catches it. The compact
+  default omits static entry pages; use `--prerender` when SEO pages matter.
 - **Service worker cache** — `sw.js` uses `wc-v2`. Bump it whenever shell files
   change or users may keep an old app shell.
 - **Translations** — 314 keys are present in all 11 packs, but new labels such as

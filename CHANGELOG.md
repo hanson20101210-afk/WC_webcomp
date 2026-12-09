@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1 — 2026-12-10
+
+### Publishing
+
+- `publish` now emits a compact 29-file `docs/` build by default: the single-page
+  app, assets, data, `deadlines.ics`, manifest, service worker, home-only sitemap,
+  robots and `llms.txt`. This keeps the publish folder under GitHub's 100-file
+  drag-and-drop limit.
+- Static per-entry pages are opt-in with `publish --prerender` or
+  `npm run publish:full` (194 files, 165 `/c/<id>/` pages, full sitemap and llms
+  links). The app works identically in both modes.
+- Documented the trade-off in `README.md` and `IMPLEMENTATION.md`.
+
 ## 0.2.0 — 2026-12-10
 
 Tiers 0-2 of the roadmap: trustworthy deadlines, a reason to return, and indexable

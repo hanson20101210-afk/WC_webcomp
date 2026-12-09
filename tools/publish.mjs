@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Build the static publish folder (docs/) for GitHub Pages.
-   Usage: node tools/publish.mjs */
+   Usage: node tools/publish.mjs [--prerender] [--check] [--allow-placeholder]
+   Default is a compact single-page build; --prerender adds /c/<id>/ pages. */
 import fs from "node:fs";
 import path from "node:path";
 import { deadlineCalendar } from "./deadlines-ics.mjs";
@@ -10,6 +11,7 @@ const ROOT = process.cwd();
 const ARGS = process.argv.slice(2);
 const ALLOW_PLACEHOLDER = ARGS.includes("--allow-placeholder");
 const CHECK = ARGS.includes("--check");
+const PRERENDER = ARGS.includes("--prerender");
 const OUT = CHECK ? path.join(ROOT, ".publish-check") : path.join(ROOT, "docs");
 const COPY = ["index.html", "assets", "data", "manifest.webmanifest", "sw.js"];
 
@@ -98,21 +100,33 @@ const calendar = deadlineCalendar(entries);
 fs.writeFileSync(path.join(OUT, "deadlines.ics"), calendar.text);
 console.log("deadlines.ics: " + calendar.count + " confirmed future deadlines");
 
-const pageCount = writeEntryPages(entries, OUT, config);
-console.log("prerendered entry pages: " + pageCount);
+let pageCount = 0;
+if (PRERENDER) {
+  pageCount = writeEntryPages(entries, OUT, config);
+  console.log("prerendered entry pages: " + pageCount);
+} else {
+  console.log("static entry pages: skipped (compact build; pass --prerender to include them)");
+}
 
 const maxVerified = entries.reduce((m, c) => (c.verified > m ? c.verified : m), "");
+const entryUrls = PRERENDER ? entries.map((c) =>
+  "  <url><loc>" + xml(homeUrl + "c/" + encodeURIComponent(c.id) + "/") + "</loc>" + (c.verified ? "<lastmod>" + c.verified + "</lastmod>" : "") + "</url>"
+) : [];
 const sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
   "  <url><loc>" + xml(homeUrl) + "</loc>" + (maxVerified ? "<lastmod>" + maxVerified + "</lastmod>" : "") + "</url>"
-].concat(entries.map((c) =>
-  "  <url><loc>" + xml(homeUrl + "c/" + encodeURIComponent(c.id) + "/") + "</loc>" + (c.verified ? "<lastmod>" + c.verified + "</lastmod>" : "") + "</url>"
-)).concat(["</urlset>", ""]).join("\n");
+].concat(entryUrls).concat(["</urlset>", ""]).join("\n");
 fs.writeFileSync(path.join(OUT, "sitemap.xml"), sitemap);
 fs.writeFileSync(path.join(OUT, "robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: " + homeUrl + "sitemap.xml\n");
 const llms = ["# WC WebComp", "", "> " + homeDesc, "",
   "Every competition is checked against its official website; the verified date is shown on the page. Competition names and descriptions are English; the app interface is available in 11 languages.",
-  "", "Official site: " + homeUrl, "", "## Competitions", ""
-].concat(entries.map((c) => "- [" + c.name + "](" + homeUrl + "c/" + encodeURIComponent(c.id) + "/)")).concat(["", ""]).join("\n");
+  "", "Official site: " + homeUrl, ""
+].concat(PRERENDER ? ["## Competitions", ""].concat(entries.map((c) => "- [" + c.name + "](" + homeUrl + "c/" + encodeURIComponent(c.id) + "/)")) : [
+  "## Catalogue", "",
+  "- [Browse all competitions](" + homeUrl + ")",
+  "- [Deadline calendar](" + homeUrl + "deadlines.ics)",
+  "- [Machine-readable data](" + homeUrl + "data/competitions.json)",
+  "", "The single-page app at the official site contains every entry; no per-entry HTML pages are published in this compact build."
+]).concat(["", ""]).join("\n");
 fs.writeFileSync(path.join(OUT, "llms.txt"), llms);
 
 let files = 0;
@@ -165,3 +179,4 @@ if (CHECK) {
   process.exit(0);
 }
 console.log("Next: commit docs/ and publish from the docs folder, or deploy it as a static site.");
+console.log((PRERENDER ? "Full build: " : "Compact build: ") + files + " files." + (PRERENDER ? " Static entry pages included." : " Use --prerender only when you want static entry pages for search engines."));

@@ -1,6 +1,6 @@
 {
   "name": "wc-webcomp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Static directory of verified competitions for secondary-school students.",
   "scripts": {
@@ -11,6 +11,7 @@
     "check": "npm run build -- --check && npm run check:i18n && npm run check:links",
     "report": "node tools/data-report.mjs",
     "prerender": "node tools/prerender.mjs",
-    "publish": "node tools/publish.mjs"
+    "publish": "node tools/publish.mjs",
+    "publish:full": "node tools/publish.mjs --prerender"
   }
 }

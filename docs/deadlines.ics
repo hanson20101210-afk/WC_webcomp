@@ -1,0 +1,501 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//WC WebComp//Deadline calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:WC WebComp deadlines
+BEGIN:VEVENT
+UID:bird-photographer-of-the-year@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20261213
+DTEND;VALUE=DATE:20261214
+SUMMARY:Bird Photographer of the Year — registration deadline
+DESCRIPTION:Organiser: Bird Photographer of the Year\nFee: Free\nEligibilit
+ y: Ages 11-17\nhttps://www.birdpoty.com/
+URL:https://www.birdpoty.com/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:iypt@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:International Young Physicists' Tournament — registration deadlin
+ e
+DESCRIPTION:Organiser: International Young Physicists' Tournament (national
+  organising committees)\nFee: EUR 5000\nEligibility: Ages up to 19\nhttps:
+ //www.iypt.org/
+URL:https://www.iypt.org/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:mathcounts@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20261215
+DTEND;VALUE=DATE:20261216
+SUMMARY:MATHCOUNTS Competition Series — registration deadline
+DESCRIPTION:Organiser: MATHCOUNTS Foundation\nFee: USD 48\nEligibility: Age
+ s 11-14 (US schools only\, plus Department of Defense and State Department
+  schools abroad.)\nhttps://www.mathcounts.org/programs/mathcounts-competit
+ ion-series
+URL:https://www.mathcounts.org/programs/mathcounts-competition-series
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:zero-robotics@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:Zero Robotics High School Tournament — registration deadline
+DESCRIPTION:Organiser: MIT Space Enabled Research Group\, MIT Media Lab\nFe
+ e: Free\nEligibility: Ages up to 19\nhttps://zerorobotics.mit.edu/
+URL:https://zerorobotics.mit.edu/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:apho-2027@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261218
+SUMMARY:Asian Physics Olympiad 2027 — registration deadline
+DESCRIPTION:Organiser: APhO 2027 Organising Committee\, Suranaree Universit
+ y of Technology\nEligibility: Ages up to 19 (Teams are nominated by APhO m
+ ember countries across Asia and beyond\; individual students cannot enter 
+ directly.)\nhttps://science.sut.ac.th/apho2027/
+URL:https://science.sut.ac.th/apho2027/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:canadian-chemistry-contest@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:Canadian Chemistry Contest — registration deadline
+DESCRIPTION:Organiser: Chemical Institute of Canada and Canadian Society fo
+ r Chemistry\nEligibility: Ages up to 19 (Open to students at Canadian high
+  schools and Cégep institutions.)\nhttps://www.cheminst.ca/discover/canad
+ ian-chemistry-contest/
+URL:https://www.cheminst.ca/discover/canadian-chemistry-contest/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:acsl@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:American Computer Science League — registration deadline
+DESCRIPTION:Organiser: American Computer Science League\nFee: USD 175\nElig
+ ibility: Ages up to 19\nhttps://www.acsl.org/
+URL:https://www.acsl.org/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:hir-academic-writing-contest@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:Harvard International Review Academic Writing Contest — registrat
+ ion deadline
+DESCRIPTION:Organiser: Harvard International Review\nEligibility: Ages 12-1
+ 8\nhttps://harvardinternationalreview.com/contest
+URL:https://harvardinternationalreview.com/contest
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ukmt-imc@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:Intermediate Mathematical Challenge — registration deadline
+DESCRIPTION:Organiser: UK Mathematics Trust\nFee: GBP 1.6\nEligibility: Age
+ s 11-16\nhttps://ukmt.org.uk/intermediate-challenges/intermediate-mathemat
+ ical-challenge
+URL:https://ukmt.org.uk/intermediate-challenges/intermediate-mathematical-c
+ hallenge
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:sony-world-photography-awards-youth@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:Sony World Photography Awards - Youth competition — registration 
+ deadline
+DESCRIPTION:Organiser: World Photography Organisation\nFee: Free\nEligibili
+ ty: Ages 11-19\nhttps://www.worldphoto.org/sony-world-photography-awards/y
+ outh
+URL:https://www.worldphoto.org/sony-world-photography-awards/youth
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:learning-to-be-heard-challenge@wcwebcomp
+DTSTAMP:20261209T000000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:Learning to Be Heard Challenge — registration deadline
+DESCRIPTION:Organiser: Immerse Education\nFee: Free\nEligibility: Ages 14-1
+ 8\nhttps://www.ted.immerse.education/public-speaking-challenge
+URL:https://www.ted.immerse.education/public-speaking-challenge
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:the-earth-prize@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:The Earth Prize — registration deadline
+DESCRIPTION:Organiser: The Earth Foundation\nEligibility: Ages 13-19\nhttps
+ ://theearthprize.org/competition
+URL:https://theearthprize.org/competition
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:uk-chemistry-olympiad@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:UK Chemistry Olympiad — registration deadline
+DESCRIPTION:Organiser: Royal Society of Chemistry\nEligibility: Ages up to 
+ 19 (Open to schools in the British Isles and\, through ASEEDER\, to intern
+ ational schools in a list of Asian and Middle Eastern countries\; certific
+ ates go only to students aged 19 or under.)\nhttps://edu.rsc.org/enrichmen
+ t/uk-chemistry-olympiad
+URL:https://edu.rsc.org/enrichment/uk-chemistry-olympiad
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:diamond-challenge@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:Diamond Challenge — registration deadline
+DESCRIPTION:Organiser: Horn Entrepreneurship\, University of Delaware\nElig
+ ibility: Ages 14-18\nhttps://diamondchallenge.org/competition/
+URL:https://diamondchallenge.org/competition/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:world-choir-games@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270121
+SUMMARY:World Choir Games — registration deadline
+DESCRIPTION:Organiser: INTERKULTUR\nFee: EUR 600\nEligibility: Ages 11-19\n
+ https://www.interkultur.com/events/world-choir-games/linz-2027/
+URL:https://www.interkultur.com/events/world-choir-games/linz-2027/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ioai@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:International Olympiad in Artificial Intelligence — registration 
+ deadline
+DESCRIPTION:Organiser: IOAI international committee\, hosted by a different
+  country each year\nEligibility: Ages up to 19\nhttps://ioai-official.org/
+URL:https://ioai-official.org/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:math-kangaroo-usa@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Math Kangaroo USA — registration deadline
+DESCRIPTION:Organiser: Math Kangaroo USA\nFee: USD 20\nEligibility: Ages 11
+ -19 (Math Kangaroo USA serves students in the United States\; other countr
+ ies run their own national Kangaroo competitions.)\nhttps://www.mathkangar
+ oo.org/
+URL:https://www.mathkangaroo.org/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cemc-pcf@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:Pascal\, Cayley and Fermat Contests — registration deadline
+DESCRIPTION:Organiser: Centre for Education in Mathematics and Computing\, 
+ University of Waterloo\nFee: CAD 6\nEligibility: Ages 14-17\nhttps://cemc.
+ uwaterloo.ca/contests/pcf
+URL:https://cemc.uwaterloo.ca/contests/pcf
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ccc@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270211
+DTEND;VALUE=DATE:20270212
+SUMMARY:Canadian Computing Competition — registration deadline
+DESCRIPTION:Organiser: Centre for Education in Mathematics and Computing\, 
+ University of Waterloo\nFee: CAD 10\nEligibility: Ages up to 19\nhttps://c
+ emc.uwaterloo.ca/contests/ccc
+URL:https://cemc.uwaterloo.ca/contests/ccc
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:high-school-fed-challenge@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270215
+DTEND;VALUE=DATE:20270216
+SUMMARY:High School Fed Challenge — registration deadline
+DESCRIPTION:Organiser: Federal Reserve Bank of New York\nEligibility: Ages 
+ 14-18 (United States\; a national competition run by the Federal Reserve S
+ ystem.)\nhttps://www.newyorkfed.org/outreach-and-education/high-school/hig
+ h-school-fed-challenge/
+URL:https://www.newyorkfed.org/outreach-and-education/high-school/high-scho
+ ol-fed-challenge/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:blue-ocean-competition@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270221
+DTEND;VALUE=DATE:20270222
+SUMMARY:Blue Ocean Competition — registration deadline
+DESCRIPTION:Organiser: Blue Ocean Competition\nFee: Free\nEligibility: Ages
+  14-18\nhttps://blueoceancompetition.org/
+URL:https://blueoceancompetition.org/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:never-such-innocence@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:Never Such Innocence International Competition — registration dea
+ dline
+DESCRIPTION:Organiser: Never Such Innocence\nEligibility: Ages 11-18\nhttps
+ ://www.neversuchinnocence.com/international-competition
+URL:https://www.neversuchinnocence.com/international-competition
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:genius-olympiad@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:GENIUS Olympiad — registration deadline
+DESCRIPTION:Organiser: Terra Science and Education\nFee: USD 75\nEligibilit
+ y: Ages 13-19\nhttps://geniusolympiad.org/
+URL:https://geniusolympiad.org/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:science-without-borders-challenge@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Science Without Borders Challenge — registration deadline
+DESCRIPTION:Organiser: Khaled bin Sultan Living Oceans Foundation\nFee: Fre
+ e\nEligibility: Ages 11-19\nhttps://www.livingoceansfoundation.org/science
+ -without-borders-challenge/
+URL:https://www.livingoceansfoundation.org/science-without-borders-challeng
+ e/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cemc-euclid@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270311
+DTEND;VALUE=DATE:20270312
+SUMMARY:Euclid Contest — registration deadline
+DESCRIPTION:Organiser: Centre for Education in Mathematics and Computing\, 
+ University of Waterloo\nFee: CAD 18\nEligibility: Ages 16-19\nhttps://cemc
+ .uwaterloo.ca/contests/euclid
+URL:https://cemc.uwaterloo.ca/contests/euclid
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:raci-icq@wcwebcomp
+DTSTAMP:20261209T000000Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:RACI International Chemistry Quiz — registration deadline
+DESCRIPTION:Organiser: Royal Australian Chemical Institute\nEligibility: Ag
+ es up to 19\nhttps://www.raci.org.au/education-outreach/school-competition
+ s/icq
+URL:https://www.raci.org.au/education-outreach/school-competitions/icq
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:iaac-international-astronomy-astrophysics-competition@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270314
+DTEND;VALUE=DATE:20270315
+SUMMARY:International Astronomy and Astrophysics Competition — registrati
+ on deadline
+DESCRIPTION:Organiser: IAAC\nFee: EUR 13\nEligibility: Ages 14-19\nhttps://
+ iaac.space/en/
+URL:https://iaac.space/en/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:astro-pi@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270322
+DTEND;VALUE=DATE:20270323
+SUMMARY:Astro Pi Challenge — Mission Zero — registration deadline
+DESCRIPTION:Organiser: European Space Agency and Raspberry Pi Foundation\nF
+ ee: Free\nEligibility: Ages up to 19 (Open to teams in ESA member and asso
+ ciate states and a few cooperating countries\; a mentor registers the team
+ .)\nhttps://astro-pi.org/mission-zero/
+URL:https://astro-pi.org/mission-zero/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:global-youth-entrepreneurship-competition@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:Global Youth Entrepreneurship Competition — registration deadline
+DESCRIPTION:Organiser: GYE Zone\nFee: USD 100\nEligibility: Ages 14-18\nhtt
+ ps://www.gyezone.com/
+URL:https://www.gyezone.com/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:world-historian-student-essay-competition@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:World Historian Student Essay Competition — registration deadline
+DESCRIPTION:Organiser: World History Association\nFee: Free\nEligibility: A
+ ges 12-18\nhttps://www.thewha.org/prizes-awarded-by-the-wha
+URL:https://www.thewha.org/prizes-awarded-by-the-wha
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ukmt-jmc@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270414
+DTEND;VALUE=DATE:20270415
+SUMMARY:Junior Mathematical Challenge — registration deadline
+DESCRIPTION:Organiser: UK Mathematics Trust\nFee: GBP 1.6\nEligibility: Age
+ s 11-14\nhttps://ukmt.org.uk/junior-challenges/junior-mathematical-challen
+ ge
+URL:https://ukmt.org.uk/junior-challenges/junior-mathematical-challenge
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cemc-gauss@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270422
+DTEND;VALUE=DATE:20270423
+SUMMARY:Gauss Contests — registration deadline
+DESCRIPTION:Organiser: Centre for Education in Mathematics and Computing\, 
+ University of Waterloo\nFee: CAD 5\nEligibility: Ages 12-14\nhttps://cemc.
+ uwaterloo.ca/contests/gauss
+URL:https://cemc.uwaterloo.ca/contests/gauss
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:chem-13-news@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270423
+DTEND;VALUE=DATE:20270424
+SUMMARY:Chem 13 News Exam — registration deadline
+DESCRIPTION:Organiser: University of Waterloo\nFee: CAD 8\nEligibility: Age
+ s up to 19\nhttps://uwaterloo.ca/centre-advanced-science-education/science
+ -contests/chemistry-high-school-exams
+URL:https://uwaterloo.ca/centre-advanced-science-education/science-contests
+ /chemistry-high-school-exams
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:avogadro-exam@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+SUMMARY:Avogadro Exam — registration deadline
+DESCRIPTION:Organiser: University of Waterloo\nFee: CAD 8\nhttps://uwaterlo
+ o.ca/centre-advanced-science-education/science-contests/chemistry-high-sch
+ ool-exams
+URL:https://uwaterloo.ca/centre-advanced-science-education/science-contests
+ /chemistry-high-school-exams
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:world-economics-cup@wcwebcomp
+DTSTAMP:20261209T000000Z
+DTSTART;VALUE=DATE:20270501
+DTEND;VALUE=DATE:20270502
+SUMMARY:World Economics Cup — registration deadline
+DESCRIPTION:Organiser: World Economics Cup\nFee: Free\nhttps://www.worldeco
+ ncup.org/
+URL:https://www.worldeconcup.org/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:blue-planet-awareness-contest@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270607
+DTEND;VALUE=DATE:20270608
+SUMMARY:Blue Planet Awareness Contest — registration deadline
+DESCRIPTION:Organiser: Bow Seat Ocean Awareness Programs\nFee: Free\nEligib
+ ility: Ages 11-18\nhttps://bowseat.org/programs/blue-planet-awareness-cont
+ est/contest-overview/
+URL:https://bowseat.org/programs/blue-planet-awareness-contest/contest-over
+ view/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:international-business-olympiad@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:International Business Olympiad — registration deadline
+DESCRIPTION:Organiser: International Business Olympiad\nFee: Free\nhttps://
+ www.business-olympiad.org/current-ibo.html
+URL:https://www.business-olympiad.org/current-ibo.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:the-sidgwick-prize@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+SUMMARY:The Sidgwick Prize — registration deadline
+DESCRIPTION:Organiser: The Sidgwick Prize\nFee: GBP 12\nEligibility: Ages 1
+ 3-18\nhttps://www.sidgwickprize.com/
+URL:https://www.sidgwickprize.com/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:australian-maths-competition@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270702
+DTEND;VALUE=DATE:20270703
+SUMMARY:Australian Mathematics Competition — registration deadline
+DESCRIPTION:Organiser: Australian Maths Trust\nFee: AUD 9.7\nEligibility: A
+ ges 11-19\nhttps://amt.edu.au/amc
+URL:https://amt.edu.au/amc
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:moon-camp@wcwebcomp
+DTSTAMP:20261207T000000Z
+DTSTART;VALUE=DATE:20270727
+DTEND;VALUE=DATE:20270728
+SUMMARY:Moon Camp Challenge — registration deadline
+DESCRIPTION:Organiser: European Space Agency\, national ESEROs and Airbus F
+ oundation\nEligibility: Ages up to 19\nhttps://mooncampchallenge.org/
+URL:https://mooncampchallenge.org/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:new-zealand-biology-olympiad@wcwebcomp
+DTSTAMP:20261209T000000Z
+DTSTART;VALUE=DATE:20270809
+DTEND;VALUE=DATE:20270810
+SUMMARY:New Zealand International Biology Olympiad — registration deadlin
+ e
+DESCRIPTION:Organiser: New Zealand International Biology Olympiad programme
+ \nFee: NZD 40\nEligibility: Ages 15-18 (Open to students enrolled at New Z
+ ealand secondary schools\; the entrance exam is sat online at school.)\nht
+ tps://nzibo.org/
+URL:https://nzibo.org/
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

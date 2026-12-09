@@ -29,9 +29,9 @@ Geist and Geist Mono, bundled locally, so the site keeps working offline and fro
   subscribe to `docs/deadlines.ics`.
 - **Shareable state**: search, filters and sort live in the hash query and survive
   a copied link. Typing is debounced so history is not flooded.
-- **Static competition pages**, sitemap, robots.txt, llms.txt, Open Graph metadata,
-  JSON-LD Event where a real start date exists, and an installable PWA with an
-  offline fallback.
+- **Discovery**: sitemap, robots.txt, llms.txt, Open Graph metadata and JSON-LD
+  Event where a real start date exists, plus an installable PWA with an offline
+  fallback. Per-entry static pages are an opt-in build (`npm run publish:full`).
 - Light and dark themes, keyboard focus handling, print styles for My list and
   Compare, and 11 UI languages.
 
@@ -54,7 +54,9 @@ page itself is designed to load from disk.
     npm run check:links       # re-fetch every official URL
     npm run report            # data coverage, gaps, duplicates, stale dates
     npm run build -- --check  # validate research/ without writing data/
-    npm run publish -- --check# build docs/ in a temp folder and diff it
+    npm run publish -- --check  # build docs/ in a temp folder and diff it
+    npm run publish             # compact docs/ build (29 files)
+    npm run publish:full        # add 165 static entry pages (194 files)
     npm run check             # build --check + i18n + link check
 
 Node 20+ is required for the dev scripts. There are no npm dependencies.
@@ -75,10 +77,10 @@ Node 20+ is required for the dev scripts. There are no npm dependencies.
     tools/data-report.mjs          coverage and integrity report
     tools/check-links.mjs          reachability check for every official URL
     tools/deadlines-ics.mjs        build the public deadline calendar
-    tools/prerender.mjs            render one static page per competition
-    tools/publish.mjs              assemble docs/ for GitHub Pages
+    tools/prerender.mjs            optional static entry-page renderer
+    tools/publish.mjs              assemble docs/ for GitHub Pages (compact default)
     tests/core.test.js             node:test unit tests
-    docs/                          generated, publishable copy
+    docs/                          generated, publishable copy (29 files by default)
     site.config.json               site URL, contact email, repo URL
 
 ## Data model
@@ -177,9 +179,15 @@ also derives the short prize label used in rows.
   the drawer only shows the verification note; no address is invented.
   **TODO:** set `contactEmail` or `repoUrl` so the correction and suggestion
   actions appear; both are empty in the current checkout.
-- `publish` runs the prerenderer, writes the sitemap, robots.txt, llms.txt,
-  `deadlines.ics`, `404.html`, `.nojekyll`, manifest and service worker, then
-  copies assets and data. `--check` builds into a temp folder and diffs `docs/`.
+- `publish` writes the compact build by default: the app shell, assets, data,
+  `deadlines.ics`, `404.html`, `.nojekyll`, manifest, service worker,
+  a home-only `sitemap.xml`, `robots.txt` and `llms.txt`. That is 29 files, so
+  the publish folder stays under GitHub's 100-file drag-and-drop limit.
+  `--check` builds into a temp folder and diffs `docs/`.
+- `publish --prerender` (or `npm run publish:full`) adds the 165 static
+  `/c/<id>/` entry pages, their sitemap URLs and per-entry `llms.txt` links,
+  for 194 files. Use it for git-based deploys or hosts that accept that many
+  files. The app itself works identically in both modes.
 
 To deploy: set `siteUrl`, run `npm run publish`, commit `docs/`, and enable Pages
 (Deploy from a branch -> `/docs`). The site needs no server code.
@@ -214,4 +222,5 @@ data clears the profile and tracker, so use Export before clearing.
 - The service worker caches assets; bump `CACHE` in `sw.js` when shipping new
   assets so returning visitors get the new data.
 - Date formatting uses `Intl` with a fallback; weeks start on Monday.
-- `docs/` is generated. Do not edit it by hand.
+- `docs/` is generated. Do not edit it by hand. The default build is compact;
+  use `npm run publish:full` only when you explicitly want the SEO entry pages.

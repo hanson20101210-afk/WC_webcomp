@@ -1,0 +1,16 @@
+# WC WebComp
+
+> A curated, verified directory of competitions open to secondary-school students worldwide.
+
+Every competition is checked against its official website; the verified date is shown on the page. Competition names and descriptions are English; the app interface is available in 11 languages.
+
+Official site: https://example.com/wcwebcomp/
+
+## Catalogue
+
+- [Browse all competitions](https://example.com/wcwebcomp/)
+- [Deadline calendar](https://example.com/wcwebcomp/deadlines.ics)
+- [Machine-readable data](https://example.com/wcwebcomp/data/competitions.json)
+
+The single-page app at the official site contains every entry; no per-entry HTML pages are published in this compact build.
+

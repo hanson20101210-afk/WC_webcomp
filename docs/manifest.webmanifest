@@ -1,0 +1,18 @@
+{
+  "name": "WC WebComp",
+  "short_name": "WC WebComp",
+  "description": "A curated, verified directory of competitions open to secondary-school students worldwide.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
