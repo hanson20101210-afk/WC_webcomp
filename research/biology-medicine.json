@@ -64,21 +64,23 @@
     "feeCurrency": "USD",
     "feeNote": "USD 125 per school registration; this covers all of that school's entrants, not a per-student charge.",
     "prizes": "Certificates for high scorers; semifinalists and finalists receive honours, and the top four represent the USA at the IBO.",
-    "registrationDeadline": null,
-    "registrationNote": "The 2027 cycle is closed: school registration ended 15 November 2026 and student registration 22 November 2026. Registration for 2028 opens 2 August 2027.",
+    "registrationDeadline": "2026-11-22",
+    "registrationNote": "The 2027 cycle is closed: school registration ended 15 November 2026 and student registration closed at 11:59 pm ET on 22 November 2026. Registration for 2028 opens 2 August 2027.",
     "eventDate": "2027-02-03",
     "resultsDate": "",
     "rounds": "Open Exam (online, 3 February 2027), Semifinal Exam (2 March 2027), then the National Finals (20-30 June 2027).",
     "syllabus": "Molecular and cell biology, genetics, plant and animal anatomy and physiology, evolution, ecology and ethology.",
     "pastPapers": [],
     "prepHours": 150,
-    "verified": "2026-12-07",
+    "verified": "2026-12-09",
     "tags": [
       "olympiad",
       "national",
       "online-exam",
       "ibo-feeder"
-    ]
+    ],
+    "deadlineStatus": "confirmed",
+    "deadlineWindow": ""
   },
   {
     "id": "british-biology-olympiad",
@@ -304,21 +306,23 @@
     "feeCurrency": "NZD",
     "feeNote": "NZD 40 plus GST per student, with a small processing fee added at checkout.",
     "prizes": "Medals at the selection stage and a place in the four-student team that travels to the IBO.",
-    "registrationDeadline": null,
-    "registrationNote": "Registration for 2026/27 closed on 10 August 2026. The 2027/28 round opens on 1 June 2027 and closes on 9 August 2027.",
+    "registrationDeadline": "2027-08-09",
+    "registrationNote": "Online registration for the 2027/28 programme opens on 1 June 2027 and closes at 11:55 pm on 9 August 2027. Late entries are not accepted.",
     "eventDate": null,
     "resultsDate": "",
     "rounds": "Online national entrance exam in August, tutorial programme, selection exam in March, then a practical camp in the April holidays.",
     "syllabus": "NCEA and Cambridge senior biology extended to olympiad level: molecular biology, physiology, genetics, ecology and evolution.",
     "pastPapers": [],
     "prepHours": 100,
-    "verified": "2026-12-07",
+    "verified": "2026-12-09",
     "tags": [
       "olympiad",
       "national",
       "online-exam",
       "residential-camp"
-    ]
+    ],
+    "deadlineStatus": "confirmed",
+    "deadlineWindow": ""
   },
   {
     "id": "national-biology-competition-canada",
@@ -607,7 +611,7 @@
     "organiser": "Science Olympiad Switzerland, hosted by the University of Bern",
     "country": "Switzerland",
     "url": "https://biology.olympiad.ch/en",
-    "sourceUrl": "https://biology.olympiad.ch/en/participate",
+    "sourceUrl": "https://biology.olympiad.ch/en/participating",
     "description": "A three-round national biology olympiad for Swiss secondary students, ending in a finals week at the University of Bern where the top four are chosen for the IBO.",
     "subjects": [
       "biology"

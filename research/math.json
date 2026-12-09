@@ -942,19 +942,21 @@
     "feeCurrency": "USD",
     "feeNote": "National offices set their own registration fees; no central fee is published.",
     "prizes": "Medals, certificates and qualification for the SEAMO X final round.",
-    "registrationDeadline": null,
-    "registrationNote": "Registration for the 16 January 2027 competition ran from 1 to 28 November 2026 and is now closed; the next round opens in late 2027 through national offices.",
+    "registrationDeadline": "2026-11-28",
+    "registrationNote": "Registration for the 16 January 2027 competition opened 1 November 2026 and closed 28 November 2026. The next round opens through national offices in late 2027.",
     "eventDate": "2027-01-16",
     "resultsDate": "",
     "rounds": "One round held on a common date, followed by the SEAMO X final for qualifiers.",
     "syllabus": "School mathematics with olympiad-style problem solving for each level.",
     "pastPapers": [],
     "prepHours": 30,
-    "verified": "2026-12-07",
+    "verified": "2026-12-09",
     "tags": [
       "regional",
       "written",
       "qualifier"
-    ]
+    ],
+    "deadlineStatus": "confirmed",
+    "deadlineWindow": ""
   }
 ]

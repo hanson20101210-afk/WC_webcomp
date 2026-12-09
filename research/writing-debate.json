@@ -9,6 +9,7 @@
     "sourceUrl": "https://www.artandwriting.org/participation-terms/",
     "description": "The largest US student art and writing awards programme, run by the Alliance for Young Artists & Writers, with regional judging, national medals and portfolio scholarships across more than 20 categories.",
     "subjects": [
+      "arts-design",
       "writing-literature"
     ],
     "difficulty": "intermediate",
@@ -28,15 +29,17 @@
     "eventDate": "",
     "resultsDate": "",
     "rounds": "Regional judging, then national judging; portfolio entries for seniors only.",
-    "syllabus": "",
+    "syllabus": "Art categories such as drawing, painting, photography, ceramics, film and design, plus writing categories including poetry, fiction and journalism.",
     "pastPapers": [],
-    "prepHours": 30,
+    "prepHours": 40,
     "verified": "2026-12-07",
     "tags": [
       "writing",
       "usa",
       "scholarship",
-      "portfolio"
+      "portfolio",
+      "visual-art",
+      "us"
     ]
   },
   {
@@ -117,48 +120,6 @@
       "poetry",
       "recitation",
       "usa",
-      "free"
-    ]
-  },
-  {
-    "id": "blue-planet-awareness-contest",
-    "name": "Blue Planet Awareness Contest",
-    "shortName": "Blue Planet Contest",
-    "organiser": "Bow Seat Ocean Awareness Programs",
-    "country": "United States",
-    "url": "https://bowseat.org/programs/blue-planet-awareness-contest/contest-overview/",
-    "sourceUrl": "https://bowseat.org/programs/blue-planet-awareness-contest/rules-eligibility/",
-    "description": "Bow Seat's global environmental arts contest, formerly the Ocean Awareness Contest, inviting 11-18s to submit writing, poetry, film, art or performance on an annual theme.",
-    "subjects": [
-      "writing-literature",
-      "humanities"
-    ],
-    "difficulty": "beginner",
-    "format": "online",
-    "team": "individual",
-    "teamSize": "Individual or group of unlimited size with one group leader; adult sponsor required.",
-    "ageMin": 11,
-    "ageMax": 18,
-    "region": "worldwide",
-    "regionNote": "International contest open to students ages 11-18 enrolled in middle or high school (or homeschool equivalent) worldwide; college students ineligible.",
-    "fee": 0,
-    "feeCurrency": "USD",
-    "feeNote": "No fee to enter the contest.",
-    "prizes": "Cash awards in Junior (11-14) and Senior (15-18) divisions, plus special category prizes.",
-    "registrationDeadline": "2027-06-07",
-    "registrationNote": "2027 deadline is 7 June 2027, 11:59 PM ET, per the official rules page.",
-    "eventDate": "2027-06-07",
-    "resultsDate": "",
-    "rounds": "Single submission round; seven categories including Poetry & Spoken Word, Creative Writing, Film, Performing Arts and Visual Art.",
-    "syllabus": "",
-    "pastPapers": [],
-    "prepHours": 20,
-    "verified": "2026-12-07",
-    "tags": [
-      "writing",
-      "poetry",
-      "environment",
-      "worldwide",
       "free"
     ]
   },
@@ -692,47 +653,6 @@
     ]
   },
   {
-    "id": "ethics-olympiad",
-    "name": "Ethics Olympiad",
-    "shortName": "",
-    "organiser": "Ethics Olympiad Pty Ltd",
-    "country": "Australia",
-    "url": "https://ethicsolympiad.org/",
-    "sourceUrl": "https://ethicsolympiad.org/registration/",
-    "description": "An international online ethics competition for school teams, using case discussions judged on reasoning and collaboration, with junior, middle and senior divisions.",
-    "subjects": [
-      "debate-public-speaking",
-      "humanities"
-    ],
-    "difficulty": "beginner",
-    "format": "online",
-    "team": "team",
-    "teamSize": "School teams; divisions for junior, middle and senior school",
-    "ageMin": 11,
-    "ageMax": 18,
-    "region": "worldwide",
-    "regionNote": "Open to school teams internationally, with participating schools in the USA, Hong Kong, Singapore, India, New Zealand, Scotland and elsewhere; all olympiads run online via Zoom.",
-    "fee": null,
-    "feeCurrency": "AUD",
-    "feeNote": "Fees are set per division and published on the registration page; amounts vary by division.",
-    "prizes": "Awards for teams and individual speakers, with qualification for an international final.",
-    "registrationDeadline": null,
-    "registrationNote": "2027 events include Junior (June and September 2027), Middle (November 2027) and Senior (May 2027); each division has its own registration deadline.",
-    "eventDate": "",
-    "resultsDate": "",
-    "rounds": "Online case rounds, then an international final for qualifying teams.",
-    "syllabus": "",
-    "pastPapers": [],
-    "prepHours": 20,
-    "verified": "2026-12-07",
-    "tags": [
-      "ethics",
-      "online",
-      "team",
-      "international"
-    ]
-  },
-  {
     "id": "cspa",
     "name": "Columbia Scholastic Press Association Awards",
     "shortName": "CSPA",
@@ -811,6 +731,50 @@
       "environment",
       "worldwide",
       "media"
+    ]
+  },
+  {
+    "id": "learning-to-be-heard-challenge",
+    "name": "Learning to Be Heard Challenge",
+    "shortName": "Learning to Be Heard",
+    "organiser": "Immerse Education",
+    "country": "United Kingdom",
+    "url": "https://www.ted.immerse.education/public-speaking-challenge",
+    "sourceUrl": "https://www.ted.immerse.education/public-speaking-challenge",
+    "description": "A free global public speaking challenge for students aged 14-18: record a one-minute video answering an imagined question from 2127, with full or partial TED Summer School scholarships as prizes.",
+    "subjects": [
+      "debate-public-speaking"
+    ],
+    "difficulty": "beginner",
+    "format": "online",
+    "team": "individual",
+    "teamSize": "",
+    "ageMin": 14,
+    "ageMax": 18,
+    "region": "worldwide",
+    "regionNote": "",
+    "fee": 0,
+    "feeCurrency": "GBP",
+    "feeNote": "Entry is free. In-person TED Summer School courses are for ages 15-18; the virtual course is open to ages 14-18.",
+    "prizes": "Full and partial scholarships to TED Summer School 2027 in London, New York, Singapore or Sydney, or to the virtual course; scholarships are judged on idea clarity, originality and reflection.",
+    "registrationDeadline": "2027-01-10",
+    "registrationNote": "Entries close at 23:59 UK time on 10 January 2027. Results are announced on 25 January 2027 and winners must book a place by 10 February 2027.",
+    "eventDate": "",
+    "resultsDate": "2027-01-25",
+    "rounds": "One video entry of up to one minute, judged once; no live rounds.",
+    "syllabus": "One idea about the world in 100 years: what difference would excite you most, and why? Judged on idea clarity (40%), originality and impact (40%), and reflection and story connection (20%).",
+    "pastPapers": [],
+    "prepHours": 10,
+    "verified": "2026-12-09",
+    "deadlineStatus": "confirmed",
+    "deadlineWindow": "",
+    "edition": "2027",
+    "tags": [
+      "public-speaking",
+      "video",
+      "scholarship",
+      "free",
+      "online"
     ]
   }
 ]

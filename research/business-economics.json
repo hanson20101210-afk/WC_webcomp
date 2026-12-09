@@ -305,21 +305,23 @@
     "feeCurrency": "USD",
     "feeNote": "Entering the competition is free; qualification requires the paid WEC Qualification Bundle on LearningFirst, priced separately.",
     "prizes": "Team awards and medals at the World Final.",
-    "registrationDeadline": null,
-    "registrationNote": "2027 entry requires completing the WEC Qualification Bundle before team formation; World Final dates are published to registered schools.",
-    "eventDate": null,
+    "registrationDeadline": "2027-05-01",
+    "registrationNote": "School and student registration for WEC 2027 closes on 1 May 2027 at 23:59 local time; qualification on LearningFirst must be completed by 15 June 2027 and team formation by 30 June 2027.",
+    "eventDate": "2027-07-18",
     "resultsDate": null,
     "rounds": "Qualification bundle with built-in assessments, then a single-round World Final with three modules.",
     "syllabus": "Core economics, economic analysis, data interpretation and team problem-solving.",
     "pastPapers": [],
     "prepHours": 100,
-    "verified": "2026-12-07",
+    "verified": "2026-12-09",
     "tags": [
       "economics",
       "team",
       "international",
       "paid-qualification"
-    ]
+    ],
+    "deadlineStatus": "confirmed",
+    "deadlineWindow": ""
   },
   {
     "id": "international-business-olympiad",

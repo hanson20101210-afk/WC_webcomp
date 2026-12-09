@@ -167,13 +167,14 @@
     "sourceUrl": "https://ioling.org/participation/",
     "description": "Annual team olympiad in which secondary students solve self-contained linguistics puzzles in languages they have never studied; the 24th edition is in Bangkok in July 2027.",
     "subjects": [
-      "humanities"
+      "humanities",
+      "interdisciplinary"
     ],
     "difficulty": "elite",
     "format": "offline",
     "team": "team",
-    "teamSize": "4",
-    "ageMin": null,
+    "teamSize": "National teams of 4 students with leaders",
+    "ageMin": 14,
     "ageMax": 19,
     "region": "worldwide",
     "regionNote": "Each country may send one or two teams of four; students qualify through a national linguistics olympiad, and countries without an accredited contest can ask the board to help set one up.",
@@ -197,7 +198,7 @@
         "url": "https://ioling.org/problems/samples/"
       }
     ],
-    "prepHours": 60,
+    "prepHours": 120,
     "verified": "2026-12-07",
     "tags": [
       "linguistics",
@@ -343,7 +344,8 @@
     "sourceUrl": "https://ethicsolympiad.org/registration/senior-high-school/",
     "description": "Discussion-based competition in which school teams of four or five students work through eight ethical cases with a judge in Zoom breakout rooms, run across regional divisions.",
     "subjects": [
-      "humanities"
+      "humanities",
+      "debate-public-speaking"
     ],
     "difficulty": "intermediate",
     "format": "online",
@@ -370,7 +372,9 @@
       "philosophy",
       "ethics",
       "discussion",
-      "team"
+      "team",
+      "online",
+      "international"
     ]
   },
   {

@@ -1,45 +1,5 @@
 [
   {
-    "id": "scholastic-art-writing-awards",
-    "name": "Scholastic Art & Writing Awards",
-    "shortName": "Scholastic Awards",
-    "organiser": "Alliance for Young Artists & Writers",
-    "country": "United States",
-    "url": "https://www.artandwriting.org/",
-    "sourceUrl": "https://www.artandwriting.org/frequently-asked-questions/",
-    "description": "The largest US programme recognising creative teenagers, judging single artworks and writing pieces as well as senior portfolios in regional rounds whose Gold Key winners advance to national judging.",
-    "subjects": [
-      "arts-design"
-    ],
-    "difficulty": "intermediate",
-    "format": "offline",
-    "team": "individual",
-    "teamSize": "",
-    "ageMin": 13,
-    "ageMax": 19,
-    "region": "restricted",
-    "regionNote": "Students in grades 7-12 living in the US, US territories, US military bases or Canada (excluding Quebec); entrants must be at least 13.",
-    "fee": 15,
-    "feeCurrency": "USD",
-    "feeNote": "US$15 per individual entry and US$40 per portfolio as of 1 October 2026; regional programmes may grant fee waivers.",
-    "prizes": "Gold and Silver Keys at regional level; national Gold Medals, scholarships, exhibitions and anthology publication.",
-    "registrationDeadline": null,
-    "registrationNote": "Regional deadlines fall between December and January and vary by region; the portfolio category is limited to grade-12 students.",
-    "eventDate": null,
-    "resultsDate": "",
-    "rounds": "Regional judging first, then national judging for Gold Key works.",
-    "syllabus": "Art categories such as drawing, painting, photography, ceramics, film and design, plus writing categories including poetry, fiction and journalism.",
-    "pastPapers": [],
-    "prepHours": 40,
-    "verified": "2026-12-07",
-    "tags": [
-      "portfolio",
-      "writing",
-      "visual-art",
-      "us"
-    ]
-  },
-  {
     "id": "sony-world-photography-awards-youth",
     "name": "Sony World Photography Awards - Youth competition",
     "shortName": "Sony Awards Youth",
@@ -125,25 +85,27 @@
     "organiser": "Bow Seat Ocean Awareness Programs",
     "country": "International",
     "url": "https://bowseat.org/programs/blue-planet-awareness-contest/contest-overview/",
-    "sourceUrl": "https://bowseat.org/programs/blue-planet-awareness-contest/contest-overview/",
-    "description": "International environmental art and writing contest for students aged 11-18, with junior and senior divisions and categories spanning visual art, poetry, film, music and interactive media.",
+    "sourceUrl": "https://bowseat.org/programs/blue-planet-awareness-contest/rules-eligibility/",
+    "description": "Bow Seat's global environmental arts contest, formerly the Ocean Awareness Contest, inviting 11-18s to submit writing, poetry, film, art or performance on an annual theme.",
     "subjects": [
-      "arts-design"
+      "arts-design",
+      "writing-literature",
+      "humanities"
     ],
     "difficulty": "beginner",
     "format": "online",
     "team": "individual",
-    "teamSize": "Group entries are accepted as well as individual ones; an adult sponsor is required.",
+    "teamSize": "Individual or group of unlimited size with one group leader; adult sponsor required.",
     "ageMin": 11,
     "ageMax": 18,
     "region": "worldwide",
     "regionNote": "",
-    "fee": null,
+    "fee": 0,
     "feeCurrency": "USD",
-    "feeNote": "No entry fee is listed on the contest overview page.",
+    "feeNote": "No fee to enter the contest.",
     "prizes": "Cash prizes and scholarships in junior and senior divisions, plus featured publication of selected work.",
     "registrationDeadline": "2027-06-07",
-    "registrationNote": "Entries close 7 June 2027 at 11:59 pm EDT; the 2027 theme is Nature of Truth.",
+    "registrationNote": "Entries close 7 June 2027 at 11:59 pm ET; open to students ages 11-18 worldwide.",
     "eventDate": null,
     "resultsDate": "",
     "rounds": "One submission round judged by a panel of artists and educators.",
@@ -155,7 +117,10 @@
       "art",
       "environment",
       "writing",
-      "film"
+      "film",
+      "poetry",
+      "worldwide",
+      "free"
     ]
   },
   {
@@ -205,7 +170,7 @@
     "organiser": "World Scholar's Cup",
     "country": "International",
     "url": "https://scholarscup.org/",
-    "sourceUrl": "https://scholarscup.org/faq/",
+    "sourceUrl": "https://scholarscup.org/",
     "description": "Team academic programme for secondary students built around an annual interdisciplinary theme, with local rounds, global rounds and a Tournament of Champions at Yale.",
     "subjects": [
       "interdisciplinary"
@@ -223,20 +188,22 @@
     "feeNote": "All study materials are free; a small tournament fee varies by round and is paid through the registration portal.",
     "prizes": "Medals and trophies in team and individual events; top teams qualify for the Global Rounds and the Tournament of Champions.",
     "registrationDeadline": null,
-    "registrationNote": "Registration for the 2026-27 season is open for rounds worldwide; the 2027 theme is How Did We Get Here?",
+    "registrationNote": "Online registration is open for the 2026-27 season, with rounds running from December 2026 to January 2027 and further rounds announced through the season. There is no single published closing date.",
     "eventDate": null,
     "resultsDate": "",
     "rounds": "Local/regional round, Global Round, then Tournament of Champions; each round has four events.",
     "syllabus": "Annual interdisciplinary theme covering history, science, literature, art and current affairs.",
     "pastPapers": [],
     "prepHours": 60,
-    "verified": "2026-12-07",
+    "verified": "2026-12-09",
     "tags": [
       "quiz",
       "debate",
       "writing",
       "team"
-    ]
+    ],
+    "deadlineStatus": "rolling",
+    "deadlineWindow": ""
   },
   {
     "id": "regeneron-isef",
@@ -591,52 +558,13 @@
     ]
   },
   {
-    "id": "international-linguistics-olympiad",
-    "name": "International Linguistics Olympiad",
-    "shortName": "IOL",
-    "organiser": "International Linguistics Olympiad Foundation",
-    "country": "International",
-    "url": "https://ioling.org/",
-    "sourceUrl": "https://ioling.org/",
-    "description": "Annual olympiad where secondary students solve problems in the structure of natural and constructed languages, with national teams competing over one week each July.",
-    "subjects": [
-      "interdisciplinary"
-    ],
-    "difficulty": "elite",
-    "format": "offline",
-    "team": "team",
-    "teamSize": "National teams, typically 4 students with leaders",
-    "ageMin": 14,
-    "ageMax": 19,
-    "region": "worldwide",
-    "regionNote": "",
-    "fee": null,
-    "feeCurrency": "USD",
-    "feeNote": "Teams are entered through national olympiads, which cover or charge participation costs.",
-    "prizes": "Gold, silver and bronze medals, honourable mentions and team trophies.",
-    "registrationDeadline": null,
-    "registrationNote": "The 24th IOL takes place in Bangkok, Thailand, 21-28 July 2027; national selections run through spring 2027.",
-    "eventDate": "2027-07-21",
-    "resultsDate": "",
-    "rounds": "Individual and team contests over five days, plus a cultural programme.",
-    "syllabus": "Descriptive linguistics puzzles: phonology, morphology, syntax, semantics and writing systems.",
-    "pastPapers": [],
-    "prepHours": 120,
-    "verified": "2026-12-07",
-    "tags": [
-      "linguistics",
-      "olympiad",
-      "team"
-    ]
-  },
-  {
     "id": "science-olympiad-us",
     "name": "Science Olympiad",
     "shortName": "Science Olympiad",
     "organiser": "Science Olympiad Inc.",
     "country": "United States",
-    "url": "https://www.soinc.org/about",
-    "sourceUrl": "https://www.soinc.org/about",
+    "url": "https://www.soinc.org/",
+    "sourceUrl": "https://www.soinc.org/participants/discover-science-olympiad",
     "description": "US school-team tournament in which students in grades 6-12 compete across 23 STEM events per division, from tower building and forensics to astronomy and chemistry labs.",
     "subjects": [
       "interdisciplinary"
@@ -661,7 +589,7 @@
     "syllabus": "Twenty-three events per division covering engineering builds, lab practicals and content knowledge in Division B and C.",
     "pastPapers": [],
     "prepHours": 150,
-    "verified": "2026-12-07",
+    "verified": "2026-12-10",
     "tags": [
       "stem",
       "team",

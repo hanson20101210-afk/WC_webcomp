@@ -568,20 +568,22 @@
     "feeNote": "Schools pay an entry fee set by Australian Science Innovations; the amount is not shown on the programme page.",
     "prizes": "Medals and certificates in the national exams, and selection to the Australian international teams.",
     "registrationDeadline": null,
-    "registrationNote": "The 2026-27 cycle dates have not been published; the national exams are normally held in the middle of the year.",
-    "eventDate": null,
+    "registrationNote": "The 2027 ASO exams run from Monday 26 July to Thursday 29 July 2027. Registrations open in early 2027 through Australian schools; individual students cannot register directly.",
+    "eventDate": "2027-07-26",
     "resultsDate": "",
     "rounds": "Three stages: the ASO national exams, a summer school, and the international olympiad teams.",
     "syllabus": "Physics and chemistry at senior secondary level, extending into first-year university material.",
     "pastPapers": [],
     "prepHours": 150,
-    "verified": "2026-12-07",
+    "verified": "2026-12-09",
     "tags": [
       "olympiad",
       "australia",
       "physics",
       "chemistry"
-    ]
+    ],
+    "deadlineStatus": "tba",
+    "deadlineWindow": ""
   },
   {
     "id": "icho-2027",
@@ -771,21 +773,23 @@
     "feeCurrency": "AUD",
     "feeNote": "A per-student entry fee is set by RACI and is not published on the competition page.",
     "prizes": "Certificates and medals for high scorers, with school and national rankings.",
-    "registrationDeadline": null,
-    "registrationNote": "Round 1 2026 ran from 23 March to 10 April with registrations from 12 January to 9 March 2026; 2027 dates are not yet published.",
-    "eventDate": null,
+    "registrationDeadline": "2027-03-12",
+    "registrationNote": "ICQ 2027 runs between 29 March and 19 April 2027. Registrations open 19 January 2027 and close 12 March 2027; early-bird rates run 19 January to 19 February 2027.",
+    "eventDate": "2027-03-29",
     "resultsDate": "",
     "rounds": "Two rounds a year, each a 60-minute paper: Round 1 in March-April and Round 2 in August.",
     "syllabus": "School chemistry across Years 7 to 12: matter, reactions, acids and bases, energy and organic chemistry.",
     "pastPapers": [],
     "prepHours": 30,
-    "verified": "2026-12-07",
+    "verified": "2026-12-09",
     "tags": [
       "quiz",
       "international",
       "chemistry",
       "school"
-    ]
+    ],
+    "deadlineStatus": "confirmed",
+    "deadlineWindow": ""
   },
   {
     "id": "mendeleev-olympiad",
