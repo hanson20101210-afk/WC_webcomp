@@ -1,0 +1,62 @@
+# Changelog
+
+## 0.2.0 — 2026-12-10
+
+Tiers 0-2 of the roadmap: trustworthy deadlines, a reason to return, and indexable
+pages. No Tier 3/4 work and no redesign.
+
+### Data
+
+- Added `deadlineStatus` (confirmed / expected / rolling / tba),
+  `deadlineWindow` and `edition`, with build-time validation. Confirmed requires
+  a date; expected requires a window and no date; rolling and tba forbid a date.
+- Merged four duplicate ids and one shared-URL pair in `research/`; the build now
+  skips underscore-prefixed scratch files.
+- Verified backfill: World Economics Cup, RACI ICQ, SEAMO, NZIBO and USABO now
+  carry confirmed dates; COCI and World Scholar's Cup are marked rolling; the
+  Australian Science Olympiads general entry gained its 2027 exam window; and the
+  free Learning to Be Heard Challenge (ages 14-18, closes 10 January 2027) joined
+  the catalogue. Confirmed deadlines: 37 -> 43 of 165. Fees known: 83 -> 84.
+- `tools/data-report.mjs` prints per-field coverage, deadline status and months,
+  stale dates, duplicates and the ten largest gaps; `--strict` fails only on
+  integrity errors.
+
+### Deadline utility
+
+- Per-entry "Add to calendar" and "Download all saved deadlines" (.ics), with
+  stable UIDs, escaping, 75-octet folding, CRLF and all-day events.
+- `docs/deadlines.ics`: confirmed future deadlines, plus a footer subscribe link.
+- Shareable hash state for search, filters, sort and the eligibility switch, with a
+  copy/share button and 300 ms debounced `history.replaceState`.
+- Report/correction links driven by `site.config.json`; no invented address.
+- Preparation-time and country filters; deadline status includes expected and
+  rolling.
+
+### Discovery
+
+- Static `docs/c/<id>/index.html` pages with title, description, canonical,
+  Open Graph/Twitter, JSON-LD Event only when a real date exists, facts, official
+  link and a link to the drawer.
+- `sitemap.xml`, `robots.txt`, `llms.txt`, `manifest.webmanifest` and a shell
+  service worker with navigation fallback.
+- `publish` refuses a placeholder `siteUrl`; `--check` diffs a temp build.
+
+### Personal layer
+
+- Optional profile (age, country, subjects, formats, fee ceiling, weekly hours) and
+  eligibility verdicts with reasons; "Eligible for me" filter and row badge.
+- Tracker with statuses and notes, grouped My list, next deadline, JSON export and
+  import with validation and merge.
+- Explainable recommendations, compare rows for eligibility/cost/fit, and a drawer
+  timeline for known dates.
+
+### Polish
+
+- Focus trap and `inert` for drawer and palette, focus return, skip link, labeled
+  icon buttons, aria-expanded state.
+- Offline banner, empty/error/not-found states, print styles for My list and
+  Compare, localized Monday-first weekday headers.
+- `core.js` now owns date and deadline math (local calendar days, no UTC off-by-one),
+  ICS building, eligibility, recommendations and share serialization, with unit
+  tests.
+- README rewritten; `DATA-TODO.md` records candidates that could not be verified.
