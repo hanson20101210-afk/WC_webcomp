@@ -3,189 +3,295 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WC WebComp — Competitions for secondary students</title>
-<meta name="description" content="A curated, verified directory of competitions open to secondary-school students worldwide. Search, filter and compare by subject, eligibility, deadline and fee.">
+<title>EventCompass — Find your next event</title>
+<meta name="description" content="A curated, verified catalogue of conferences, hackathons, workshops and meetups. Search and filter events by category, location, date and price.">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#ffffff">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="styles.css">
+<script>
+  try {
+    var savedTheme = localStorage.getItem("eventcompass-theme");
+    var systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = savedTheme || (systemDark ? "dark" : "light");
+  } catch (error) {
+    document.documentElement.dataset.theme = "light";
+  }
+</script>
 </head>
 <body>
-<a class="skip-link" href="#view" data-i18n="a11y.skip">Skip to content</a>
+<a class="skip-link" href="#main">Skip to content</a>
 
 <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></symbol>
-  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.2L6 20z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
-  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
-  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
-  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 7a4 4 0 0 1 7 3.7C19 15.6 12 20 12 20z"/></symbol>
-  <symbol id="i-columns" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></symbol>
-  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
-  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
-  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
-  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></symbol>
-  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
-  <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 2.9-6 7-6s7 2.4 7 6"/></symbol>
-  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></symbol>
-  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20V9m0 0 4 4m-4-4-4 4M5 4h14"/></symbol>
 </svg>
 
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="#/" data-i18n-aria="a11y.home" aria-label="WC WebComp home">
-      <span class="brand-mark" aria-hidden="true">WC</span>
-      <span class="brand-name">WC WebComp</span>
+    <a class="brand" href="#/" aria-label="EventCompass home">
+      <span class="brand-mark" aria-hidden="true">EC</span>
+      <span class="brand-name">EventCompass</span>
     </a>
 
-    <nav class="nav" data-i18n-aria="a11y.mainNav" aria-label="Main">
-      <a href="#/calendar" data-nav="calendar" data-i18n="nav.calendar">Calendar</a>
-      <a href="#/stats" data-nav="stats" data-i18n="nav.stats">Statistics</a>
-      <a href="#/saved" data-nav="saved" data-i18n="nav.saved">My list</a>
-      <a href="#/compare" data-nav="compare" data-i18n="nav.compare">Compare</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#/calendar">Calendar</a>
+      <a href="#/statistics">Statistics</a>
+      <a href="#/my-list">My list</a>
+      <a href="#/compare">Compare</a>
     </nav>
 
     <div class="header-tools">
-      <button class="palette-btn" id="palette-open" type="button" data-i18n-aria="search.label" aria-label="Search" aria-haspopup="dialog" aria-controls="palette" aria-expanded="false">
+      <button id="search-focus" class="palette-btn" type="button" aria-label="Search events">
         <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-        <span class="palette-btn-label" data-i18n="search.label">Search</span>
-        <kbd class="kbd">⌘K</kbd>
+        <span class="palette-btn-label">Search</span>
+        <kbd class="kbd" aria-hidden="true">⌘K</kbd>
       </button>
       <span class="tools-sep" aria-hidden="true"></span>
       <label class="lang-wrap">
-        <span class="sr-only" data-i18n="lang.label">Language</span>
-        <select id="lang-select" class="lang-select" data-i18n-aria="lang.label" aria-label="Language"></select>
+        <span class="sr-only">Language</span>
+        <select id="lang-select" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="zh-Hans">中文</option>
+          <option value="ja">日本語</option>
+          <option value="es">ES</option>
+          <option value="fr">FR</option>
+          <option value="de">DE</option>
+        </select>
       </label>
-      <button id="profile-open" class="icon-btn" type="button" data-i18n-aria="profile.open" aria-label="Profile" aria-haspopup="dialog">
-        <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
-      </button>
-      <button id="theme-toggle" class="icon-btn" type="button" data-i18n-aria="theme.toggle" aria-label="Toggle dark mode">
-        <svg class="icon icon-sun"><use href="#i-sun"></use></svg>
-        <svg class="icon icon-moon"><use href="#i-moon"></use></svg>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+        <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+        <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
       </button>
     </div>
   </div>
 </header>
 
-<div id="offline-banner" class="offline-banner" role="status" hidden><span data-i18n="offline.note">You are offline. Showing the last cached copy.</span><button class="btn btn-sm" type="button" data-act="retry" data-i18n="common.retry">Retry</button></div>
+<main id="main" class="view" tabindex="-1">
+  <div class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <h1 id="page-title" class="hero-title">Find your next event.</h1>
+      <p class="hero-sub">A curated, verified catalogue of conferences, hackathons, workshops and meetups — hand-checked daily so you can spend less time searching and more time showing up.</p>
 
-<main id="view" class="view" tabindex="-1">
-  <div class="wrap loading-state"><span class="spinner" aria-hidden="true"></span><span data-i18n="common.loading">Loading…</span></div>
+      <form id="event-search-form" class="search" role="search" action="#">
+        <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"></use></svg>
+        <input id="event-search" class="search-input" type="search" name="q" placeholder="Search events, organizers, topics..." autocomplete="off" aria-label="Search events, organizers and topics">
+        <kbd class="kbd" aria-hidden="true">⌘K</kbd>
+      </form>
+
+      <div class="filter-bar" role="group" aria-label="Filter events">
+        <button class="fbtn" type="button">Category
+          <svg class="icon icon-chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        </button>
+        <button class="fbtn" type="button">Location
+          <svg class="icon icon-chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        </button>
+        <button class="fbtn" type="button">Date
+          <svg class="icon icon-chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        </button>
+        <button class="fbtn" type="button">Price
+          <svg class="icon icon-chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        </button>
+        <button class="fbtn" type="button">More filters
+          <svg class="icon icon-chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="results" aria-labelledby="results-title">
+      <div class="results-head">
+        <p class="results-count"><strong>128</strong> events<span class="results-showing">· Showing 30 of 128</span></p>
+        <div class="sort">
+          <span id="sort-label">Sort by:</span>
+          <select class="sort-select" aria-labelledby="sort-label">
+            <option selected>Date · soonest</option>
+            <option>Date · latest</option>
+            <option>Price · low to high</option>
+            <option>Popularity</option>
+          </select>
+        </div>
+      </div>
+
+      <h2 id="results-title" class="sr-only">Event results</h2>
+
+      <div class="list">
+        <a class="row" href="#/events/global-ai-hackathon-2026">
+          <span class="row-logo" aria-hidden="true">AI</span>
+          <span class="row-main">
+            <span class="row-title">Global AI Hackathon 2026</span>
+            <span class="row-sub">AI Collective · Online</span>
+            <span class="row-pills"><span class="pill">Technology</span><span class="pill">Online</span></span>
+          </span>
+          <span class="row-side">
+            <span class="row-prize">Certificates</span>
+            <span class="row-dead is-soon"><span class="dot" aria-hidden="true"></span>Ends in 3d</span>
+          </span>
+        </a>
+
+        <a class="row" href="#/events/international-tech-expo">
+          <span class="row-logo" aria-hidden="true">TW</span>
+          <span class="row-main">
+            <span class="row-title">International Tech Expo</span>
+            <span class="row-sub">TechWorld Events · Singapore</span>
+            <span class="row-pills"><span class="pill">Technology</span><span class="pill">In-person</span></span>
+          </span>
+          <span class="row-side">
+            <span class="row-prize">Industry pass</span>
+            <span class="row-dead"><span class="dot" aria-hidden="true"></span>Ends in 12d</span>
+          </span>
+        </a>
+
+        <a class="row" href="#/events/climate-action-summit-2026">
+          <span class="row-logo" aria-hidden="true">GF</span>
+          <span class="row-main">
+            <span class="row-title">Climate Action Summit 2026</span>
+            <span class="row-sub">GreenFuture Org · Berlin, Germany</span>
+            <span class="row-pills"><span class="pill">Sustainability</span><span class="pill">Hybrid</span></span>
+          </span>
+          <span class="row-side">
+            <span class="row-prize">Grant</span>
+            <span class="row-dead"><span class="dot" aria-hidden="true"></span>Ends in 6d</span>
+          </span>
+        </a>
+
+        <a class="row" href="#/events/future-founders-bootcamp">
+          <span class="row-logo" aria-hidden="true">LL</span>
+          <span class="row-main">
+            <span class="row-title">Future Founders Bootcamp</span>
+            <span class="row-sub">LaunchLab · London, United Kingdom</span>
+            <span class="row-pills"><span class="pill">Entrepreneurship</span><span class="pill">In-person</span></span>
+          </span>
+          <span class="row-side">
+            <span class="row-prize">Mentorship</span>
+            <span class="row-dead"><span class="dot" aria-hidden="true"></span>Ends in 9d</span>
+          </span>
+        </a>
+
+        <a class="row" href="#/events/global-design-sprint">
+          <span class="row-logo" aria-hidden="true">SN</span>
+          <span class="row-main">
+            <span class="row-title">Global Design Sprint</span>
+            <span class="row-sub">Studio North · Online</span>
+            <span class="row-pills"><span class="pill">Design</span><span class="pill">Online</span></span>
+          </span>
+          <span class="row-side">
+            <span class="row-prize">Cash prize</span>
+            <span class="row-dead is-soon"><span class="dot" aria-hidden="true"></span>Ends in 1d</span>
+          </span>
+        </a>
+
+        <a class="row" href="#/events/women-in-stem-forum">
+          <span class="row-logo" aria-hidden="true">SH</span>
+          <span class="row-main">
+            <span class="row-title">Women in STEM Forum</span>
+            <span class="row-sub">STEMHer · Toronto, Canada</span>
+            <span class="row-pills"><span class="pill">STEM</span><span class="pill">In-person</span></span>
+          </span>
+          <span class="row-side">
+            <span class="row-prize">Scholarship</span>
+            <span class="row-dead"><span class="dot" aria-hidden="true"></span>Ends in 2w</span>
+          </span>
+        </a>
+
+        <a class="row" href="#/events/open-data-journalism-workshop">
+          <span class="row-logo" aria-hidden="true">PL</span>
+          <span class="row-main">
+            <span class="row-title">Open Data Journalism Workshop</span>
+            <span class="row-sub">PressLab · Amsterdam, Netherlands</span>
+            <span class="row-pills"><span class="pill">Media</span><span class="pill">Hybrid</span></span>
+          </span>
+          <span class="row-side">
+            <span class="row-prize">Internship</span>
+            <span class="row-dead is-open"><span class="dot" aria-hidden="true"></span>Open · rolling</span>
+          </span>
+        </a>
+
+        <a class="row" href="#/events/robotics-challenge-cup">
+          <span class="row-logo" aria-hidden="true">BW</span>
+          <span class="row-main">
+            <span class="row-title">Robotics Challenge Cup</span>
+            <span class="row-sub">BotWorks · Seoul, South Korea</span>
+            <span class="row-pills"><span class="pill">Engineering</span><span class="pill">In-person</span></span>
+          </span>
+          <span class="row-side">
+            <span class="row-prize">Trophies</span>
+            <span class="row-dead"><span class="dot" aria-hidden="true"></span>Ends in 5d</span>
+          </span>
+        </a>
+      </div>
+    </section>
+  </div>
 </main>
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <div class="footer-brand">
-      <span class="brand-mark brand-mark-sm" aria-hidden="true">WC</span>
+      <span class="brand-mark brand-mark-sm" aria-hidden="true">EC</span>
       <div>
-      <p class="footer-title">WC WebComp</p>
-      <p class="footer-note"><span data-i18n="footer.note">Independent directory. Always confirm details on the official website before registering.</span></p>
+        <p class="footer-title">EventCompass</p>
+        <p class="footer-note">Independent, curated catalogue. Always confirm details with the organiser before registering.</p>
       </div>
     </div>
     <div class="footer-meta">
-      <p id="footer-updated"></p>
-      <p><a class="footer-link" href="docs/deadlines.ics" data-i18n="ics.subscribe">Subscribe to the deadline calendar</a></p>
-      <p data-i18n="footer.disclaimer">No affiliation with any competition or organiser.</p>
+      <p>© 2026 EventCompass</p>
+      <p>Demo catalogue · No affiliation with listed organisers.</p>
     </div>
   </div>
 </footer>
 
-<div id="drawer" class="drawer" hidden>
-  <div class="drawer-scrim" data-act="drawer-close"></div>
-  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1">
-    <div id="drawer-content"></div>
-  </aside>
-</div>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var themeToggle = document.getElementById("theme-toggle");
+    var searchInput = document.getElementById("event-search");
+    var searchButton = document.getElementById("search-focus");
+    var langSelect = document.getElementById("lang-select");
+    var searchForm = document.getElementById("event-search-form");
 
-<div id="palette" class="palette" hidden>
-  <div class="palette-scrim" data-act="palette-close"></div>
-  <div class="palette-panel" role="dialog" aria-modal="true" data-i18n-aria="a11y.palette" aria-label="Command palette">
-    <div class="palette-input-row">
-      <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-      <input id="palette-input" class="palette-input" type="text" autocomplete="off" spellcheck="false" placeholder="" data-i18n-aria="palette.searchLabel" aria-label="Search competitions or jump">
-      <kbd class="kbd">esc</kbd>
-    </div>
-    <div id="palette-results" class="palette-results"></div>
-    <div class="palette-hint"><span>↑↓</span><span>↵</span><span>esc</span><span id="palette-hint-text"></span></div>
-  </div>
-</div>
+    function syncThemeToggle() {
+      var isDark = root.dataset.theme === "dark";
+      themeToggle.setAttribute("aria-pressed", isDark ? "true" : "false");
+      themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    }
 
-<dialog id="profile-dialog" class="profile-dialog" aria-labelledby="profile-title">
-  <form id="profile-form" class="profile-form" method="dialog" novalidate>
-    <div class="profile-head">
-      <div>
-        <h2 class="profile-title" id="profile-title" data-i18n="profile.title">Your profile</h2>
-        <p class="profile-sub" data-i18n="profile.sub">Used only in this browser to check eligibility and personalise recommendations.</p>
-      </div>
-      <button class="icon-btn" type="button" data-act="profile-close" data-i18n-aria="common.close" aria-label="Close">
-        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-      </button>
-    </div>
-    <div class="profile-grid">
-      <label class="field"><span data-i18n="profile.age">Age</span>
-        <input id="pf-age" type="number" min="11" max="19" inputmode="numeric" placeholder="16">
-      </label>
-      <label class="field"><span data-i18n="profile.country">Country</span>
-        <select id="pf-country"></select>
-      </label>
-      <label class="field"><span data-i18n="profile.team">Entry preference</span>
-        <select id="pf-team">
-          <option value="" data-i18n="common.any">Any</option>
-          <option value="individual" data-i18n="team.individual">Individual</option>
-          <option value="team" data-i18n="team.team">Team</option>
-        </select>
-      </label>
-      <label class="field"><span data-i18n="profile.maxFee">Maximum fee</span>
-        <input id="pf-fee" type="number" min="0" step="1" inputmode="numeric" placeholder="0 = free">
-      </label>
-      <label class="field"><span data-i18n="profile.weeklyHours">Study hours per week</span>
-        <input id="pf-hours" type="number" min="1" max="60" inputmode="numeric" placeholder="10">
-      </label>
-    </div>
-    <fieldset class="profile-set"><legend data-i18n="profile.subjects">Subjects</legend><div id="pf-subjects" class="check-grid"></div></fieldset>
-    <fieldset class="profile-set"><legend data-i18n="profile.formats">Formats</legend><div id="pf-formats" class="check-grid"></div></fieldset>
-    <p class="profile-note" data-i18n="profile.note">Nothing is uploaded. Clear the profile at any time.</p>
-    <div class="profile-actions">
-      <button class="btn" type="button" data-act="profile-clear" data-i18n="profile.clear">Clear profile</button>
-      <span class="profile-spacer"></span>
-      <button class="btn" type="button" data-act="profile-close" data-i18n="common.cancel">Cancel</button>
-      <button class="btn btn-primary" type="submit" data-i18n="profile.save">Save profile</button>
-    </div>
-  </form>
-</dialog>
+    syncThemeToggle();
 
-<div id="compare-bar" class="compare-bar" hidden>
-  <span id="compare-count"></span>
-  <button id="compare-open" class="btn btn-bar" type="button"></button>
-  <button id="compare-clear" class="btn btn-bar btn-bar-ghost" type="button"></button>
-</div>
+    themeToggle.addEventListener("click", function () {
+      var nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = nextTheme;
+      try {
+        localStorage.setItem("eventcompass-theme", nextTheme);
+      } catch (error) {
+        /* Storage can be unavailable in private contexts. */
+      }
+      syncThemeToggle();
+    });
 
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
+    function focusSearch() {
+      searchInput.focus();
+      if (typeof searchInput.select === "function") {
+        searchInput.select();
+      }
+    }
 
-<script src="assets/js/i18n.js"></script>
-<script src="assets/js/langs/en.js"></script>
-<script src="assets/js/langs/zh-Hans.js"></script>
-<script src="assets/js/langs/zh-Hant.js"></script>
-<script src="assets/js/langs/ms.js"></script>
-<script src="assets/js/langs/es.js"></script>
-<script src="assets/js/langs/fr.js"></script>
-<script src="assets/js/langs/ja.js"></script>
-<script src="assets/js/langs/hi.js"></script>
-<script src="assets/js/langs/ko.js"></script>
-<script src="assets/js/langs/de.js"></script>
-<script src="assets/js/langs/ru.js"></script>
-<script src="data/competitions.data.js"></script>
-<script src="assets/js/core.js"></script>
-<script src="assets/js/app.js"></script>
+    searchButton.addEventListener("click", focusSearch);
+
+    document.addEventListener("keydown", function (event) {
+      if ((event.metaKey || event.ctrlKey) && String(event.key).toLowerCase() === "k") {
+        event.preventDefault();
+        focusSearch();
+      }
+    });
+
+    langSelect.addEventListener("change", function () {
+      root.lang = langSelect.value;
+    });
+
+    searchForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+    });
+  })();
+</script>
 </body>
 </html>
+
