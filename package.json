@@ -1,6 +1,6 @@
 {
-  "name": "wc-webcomp",
-  "version": "0.2.1",
+  "name": "eventcompass",
+  "version": "0.2.2",
   "private": true,
   "description": "Static directory of verified competitions for secondary-school students.",
   "scripts": {

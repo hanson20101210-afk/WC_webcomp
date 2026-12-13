@@ -1,4 +1,4 @@
-# WC WebComp
+# EventCompass
 
 A calm, static directory of competitions for secondary-school students worldwide.
 Browse a compact list, filter by subject, eligibility and deadline, search with the
@@ -12,9 +12,9 @@ Geist and Geist Mono, bundled locally, so the site keeps working offline and fro
 
 ## What is inside
 
-- **165 competitions** across 12 subjects, each with an official link, a verification
+- **167 competitions** across 12 subjects, each with an official link, a verification
   source and the date the facts were checked.
-- **Deadline truth**: 43 confirmed deadlines, 2 rolling registrations and 120 entries
+- **Deadline truth**: 43 confirmed deadlines, 1 expected window, 2 rolling registrations and 121 entries
   with no published date. Confirmed shows a countdown; expected shows a muted window;
   rolling and TBA never pretend to be a date.
 - Four visible filter dropdowns (Category, Eligibility, Deadline, Fee) plus a More
@@ -35,7 +35,7 @@ Geist and Geist Mono, bundled locally, so the site keeps working offline and fro
 - Light and dark themes, keyboard focus handling, print styles for My list and
   Compare, and 11 UI languages.
 
-Dataset snapshot: 10 December 2026. Deadlines change; always confirm on the
+Dataset snapshot: 13 December 2026. Deadlines change; always confirm on the
 official page before registering.
 
 ## Run it
@@ -56,7 +56,7 @@ page itself is designed to load from disk.
     npm run build -- --check  # validate research/ without writing data/
     npm run publish -- --check  # build docs/ in a temp folder and diff it
     npm run publish             # compact docs/ build (29 files)
-    npm run publish:full        # add 165 static entry pages (194 files)
+    npm run publish:full        # add 167 static entry pages (196 files)
     npm run check             # build --check + i18n + link check
 
 Node 20+ is required for the dev scripts. There are no npm dependencies.
@@ -184,9 +184,9 @@ also derives the short prize label used in rows.
   a home-only `sitemap.xml`, `robots.txt` and `llms.txt`. That is 29 files, so
   the publish folder stays under GitHub's 100-file drag-and-drop limit.
   `--check` builds into a temp folder and diffs `docs/`.
-- `publish --prerender` (or `npm run publish:full`) adds the 165 static
+- `publish --prerender` (or `npm run publish:full`) adds the 167 static
   `/c/<id>/` entry pages, their sitemap URLs and per-entry `llms.txt` links,
-  for 194 files. Use it for git-based deploys or hosts that accept that many
+  for 196 files. Use it for git-based deploys or hosts that accept that many
   files. The app itself works identically in both modes.
 
 To deploy: set `siteUrl`, run `npm run publish`, commit `docs/`, and enable Pages
@@ -214,9 +214,9 @@ data clears the profile and tracker, so use Export before clearing.
 
 ## Notes and known limits
 
-- 120 entries still have no published deadline; they are TBA, not hidden. A wrong
+- 121 entries still have no published deadline; they are TBA, not hidden. A wrong
   date is worse than no date.
-- 81 entries have no published fee; the UI says "Not published" rather than free.
+- 83 entries have no published fee; the UI says "Not published" rather than free.
 - Some eligibility pages publish grades rather than ages; age windows are left
   empty when the conversion would be a guess.
 - The service worker caches assets; bump `CACHE` in `sw.js` when shipping new

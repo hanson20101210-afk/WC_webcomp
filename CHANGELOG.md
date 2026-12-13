@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.2 — 2026-12-13
+
+### Restore and rebrand
+
+- Restored the pre-friend single-page app in the repository root from the last
+  published `docs/index.html`, and removed the standalone demo shell and its two
+  font files from the root.
+- Renamed the site to EventCompass across the shell, the 11 language packs,
+  tools, PWA manifest and service-worker cache, favicon and generated site
+  configuration. The monogram is now `EC`.
+- Site URL, canonical, Open Graph and JSON-LD URLs now use the `eventcompass`
+  path; downloaded calendar and saved-list filenames follow the new name.
+
+### Data
+
+- Added the Canadian Astronomy and Astrophysics Olympiad (`caao`) and the
+  Harvard-MIT Chemistry Olympiad (`hmcho`), both verified against their official
+  pages on 2026-12-13.
+- Corrected the Canadian Mathematical Olympiad and European Physics Olympiad
+  records to their current official organisers and URLs. The catalogue now holds
+  167 competitions: 43 confirmed deadlines, 1 expected window, 2 rolling and
+  121 TBA.
+
 ## 0.2.1 — 2026-12-10
 
 ### Publishing

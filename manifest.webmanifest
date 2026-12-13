@@ -1,6 +1,6 @@
 {
-  "name": "WC WebComp",
-  "short_name": "WC WebComp",
+  "name": "EventCompass",
+  "short_name": "EventCompass",
   "description": "A curated, verified directory of competitions open to secondary-school students worldwide.",
   "start_url": "./",
   "scope": "./",

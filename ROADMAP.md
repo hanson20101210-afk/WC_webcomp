@@ -1,4 +1,4 @@
-# WC WebComp — what to build next
+# EventCompass — what to build next
 
 A review of the current codebase, plus a prioritised roadmap for turning a strong
 directory into a product people return to.
@@ -21,7 +21,7 @@ without deleting the original plan. Tier 3 and Tier 4 were not started.
   explainable recommendations, compare fit and the drawer timeline are done.
 - **Tier 3-4** — prep guides, outcomes, team finder, newsletter, school tools, API,
   accounts and monetisation are deliberately out of scope for this round (see §8).
-- Current data snapshot: 165 entries, 43 confirmed deadlines, 2 rolling, 120 TBA;
+- Current data snapshot: 167 entries, 43 confirmed deadlines, 1 expected, 2 rolling, 121 TBA;
   fee known for 84. Unit tests, i18n parity and the publish diff are part of the
   check suite.
 - The roadmap's old 90%/80% coverage target is not met and was not lowered; it

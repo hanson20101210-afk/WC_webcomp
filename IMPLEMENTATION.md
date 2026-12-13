@@ -37,22 +37,21 @@ Data and build tooling:
 - `tools/deadlines-ics.mjs`, `tools/prerender.mjs`, `tools/publish.mjs` — public
   calendar, optional static entry pages, sitemap/robots/llms, PWA assets, publish
   guard and temp-build diff. `publish` is compact by default; `--prerender` adds
-  the 165 entry pages.
+  the 167 entry pages.
 - `tests/core.test.js`, `package.json` (no dependencies), `site.config.json`,
   `manifest.webmanifest`, `sw.js`.
 - `README.md`, `CHANGELOG.md`, `ROADMAP.md`, `DATA-TODO.md`,
   `IMPLEMENTATION.md`.
 
 Generated: `data/competitions.json`, `data/competitions.data.js`, `docs/`
-(29 files, 990 KB compact build: app shell, assets, data, `deadlines.ics`,
+(29 files, 998 KB compact build: app shell, assets, data, `deadlines.ics`,
 manifest, service worker, home-only `sitemap.xml`/`robots.txt`/`llms.txt`). The
-optional `--prerender` build adds `docs/c/<id>/` and 165 sitemap URLs (194 files,
-1968 KB). `docs/` was regenerated but not deployed and no git action was run.
+optional `--prerender` build adds `docs/c/<id>/` and 167 sitemap URLs (196 files). `docs/` was regenerated but not deployed and no git action was run.
 
 ## Data
 
-Snapshot: **165 entries**, 31 fields, 43 confirmed deadlines (26%), 2 rolling,
-120 TBA, fee known for 84 (51%), eventDate 58, resultsDate 5, past papers 17,
+Snapshot: **167 entries**, 31 fields, 43 confirmed deadlines (26%), 1 expected,
+2 rolling, 121 TBA, fee known for 84 (50%), eventDate 58, resultsDate 5, past papers 19,
 19 countries, 11 locales.
 
 | measure | before | after |
@@ -116,7 +115,7 @@ URL, and `data-report` counts it as one shared URL, not an integrity error.
 
 ```
 npm run build -- --check
-files: 8 | competitions: 165
+files: 8 | competitions: 167
 Warnings (1): physics-chemistry.json[17] shares URL with [16] (different competition, kept)
 
 npm run check:i18n
@@ -128,8 +127,8 @@ npm test
 # tests 7  # pass 7  # fail 0
 
 node tools/data-report.mjs --strict
-Entries: 165 | fields tracked: 31
-Deadline status: confirmed=43, expected=0, rolling=2, tba=120
+Entries: 167 | fields tracked: 31
+Deadline status: confirmed=43, expected=1, rolling=2, tba=121
 Stale verified dates (180+ days): 0
 Duplicates: ids=0 names=0 urls=1
 Integrity: clean
@@ -143,32 +142,32 @@ npm run check:links
 node tools/publish.mjs --allow-placeholder
 deadlines.ics: 41 confirmed future deadlines
 static entry pages: skipped (compact build; pass --prerender to include them)
-docs/ ready: 29 files, 990 KB
+docs/ ready: 29 files, 998 KB
 WARNING: placeholder siteUrl
 
 node tools/publish.mjs --allow-placeholder --check
 publish --check: docs/ is up to date
 ```
 
-Compact publish QA (2026-12-10): 29 files, no `docs/c/`, one sitemap URL, no
+Compact publish QA (2026-12-13): 29 files, no `docs/c/`, one sitemap URL, no
 per-entry `llms.txt` links; all browser checks below pass with 0 console errors.
 
 Browser pass (headless Chrome, 1440×1000 and 390×844, http and `file://`):
 
-- 30 rows initially, "165 competitions"; deep link `#/?subject=mathematics&sort=name`
-  restores 31 results, the Mathematics chip and name sort; share button visible.
+- 30 rows initially, "167 competitions"; deep link `#/?subject=mathematics&sort=name`
+  restores 31 results, the Mathematics filter and name sort; share button visible.
 - Drawer opens `#/c/<id>`, four actions, page header inert; Escape closes and
   restores the filtered list.
 - Save + compare persist in `wc.saved.v2` and `wc.compare`; the compare page with
   two entries renders 12 rows.
-- Calendar: 35 cells, December 2026, 7 confirmed events and 122 undated pills.
-- Stats: "165 Competitions | 41 Accepting entries | 10 Closing soon | 122 Dates TBA".
+- Calendar: 35 cells, December 2026, 7 confirmed events and 123 undated pills.
+- Stats: "167 Competitions | 41 Accepting entries | 13 Closing soon | 1 Expected | 123 Dates TBA".
 - Profile dialog opens with 20 fields; saving age 16 + United States shows the
   profile card. Chinese UI switches to 日历; dark mode persists.
 - Command palette opens on click, focuses `#palette-input`, and sets
   `aria-expanded="true"`.
 - Mobile 390: `scrollWidth` 390/390, filter bar 358 px, drawer opens/closes.
-- `file://` loads 30 rows and "165 competitions". Chrome logs a CORS warning for
+- `file://` loads 30 rows and "167 competitions". Chrome logs a CORS warning for
   `manifest.webmanifest` under `file://` only; the page itself works.
 - 0 console errors on http. Print and offline reload were checked earlier in this
   work order (print media and a service-worker offline reload); no harness files
@@ -194,11 +193,12 @@ Browser pass (headless Chrome, 1440×1000 and 390×844, http and `file://`):
 
 - **Placeholder URL** — canonical, OG/Twitter and sitemap URLs are wrong until
   `siteUrl` is set and `publish` is rerun. This is the one release blocker.
-- **Two link checks** — picoCTF's cycle page returns 403 to non-browser clients, and
-  the PUMaC host returned 502 repeatedly on 2026-12-10. Both are external; the
-  records were not changed to hide them.
-- **Dates age** — the dataset is a 2026-12-09/10 snapshot. Confirmed dates and
-  eligibility must be rechecked before each admissions cycle; 120 entries still
+- **External link checks** — on 2026-12-13, 349 of 356 official/source URLs
+  answered. picoCTF returns 403 to non-browser clients, AAPT returned 503,
+  THIMUN timed out, and PUMaC had returned 502 earlier. All are external hosts;
+  the records were not changed to hide them.
+- **Dates age** — the dataset is a 2026-12-13 snapshot. Confirmed dates and
+  eligibility must be rechecked before each admissions cycle; 121 entries still
   have no confirmed date.
 - **Generated docs drift** — `docs/` is generated. Editing `research/` without
   rebuilding leaves the site stale; `publish --check` catches it. The compact

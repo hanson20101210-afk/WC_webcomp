@@ -1,5 +1,5 @@
-/* WC WebComp service worker. Bump CACHE when shipping new assets. */
-var CACHE = "wc-v2";
+/* EventCompass service worker. Bump CACHE when shipping new assets. */
+var CACHE = "eventcompass-v1";
 var SHELL = [
   "./",
   "./index.html",
