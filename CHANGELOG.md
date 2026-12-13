@@ -13,6 +13,12 @@
 - Site URL, canonical, Open Graph and JSON-LD URLs now use the `eventcompass`
   path; downloaded calendar and saved-list filenames follow the new name.
 
+### Fixes
+
+- Native select options now follow the active colour scheme, fixing white-on-white
+  hover text in the profile country and entry dropdowns in Firefox light mode.
+  Language and sort options also get an explicit ink colour.
+
 ### Data
 
 - Added the Canadian Astronomy and Astrophysics Olympiad (`caao`) and the

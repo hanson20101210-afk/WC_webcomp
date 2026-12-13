@@ -19,6 +19,7 @@
 }
 
 :root {
+  color-scheme: light;
   --bg: #fafafa;
   --bg-soft: #f4f4f5;
   --surface: #ffffff;
@@ -45,6 +46,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #09090b;
   --bg-soft: #101012;
   --surface: #0e0e10;
@@ -327,7 +329,7 @@ input, select, button, textarea { font: inherit; }
   appearance: none; -webkit-appearance: none; border: 0; background: transparent;
   color: var(--ink); font-size: 12.5px; padding: 4px 2px; cursor: pointer;
 }
-.sort-select option { background: var(--surface); }
+.sort-select option { background: var(--surface); color: var(--ink); }
 
 .list {
   border: 1px solid var(--line); border-radius: var(--radius);
@@ -695,6 +697,9 @@ input, select, button, textarea { font: inherit; }
   padding: 8px 10px; outline: none;
 }
 .field input:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.field select option { background-color: var(--surface); color: var(--ink); }
+.field select option:checked { background-color: var(--accent-soft); color: var(--accent); }
+.field select option:hover, .field select option:focus { background-color: var(--hover); color: var(--ink); }
 .profile-card {
   display: flex; align-items: center; gap: 12px; margin: 12px 0 0;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
