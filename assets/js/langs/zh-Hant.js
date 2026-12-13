@@ -331,7 +331,7 @@ WC.register("zh-Hant", {
   "timeline.results": "結果",
   "timeline.unknown": "未知",
   "a11y.skip": "跳至主要內容",
-  "a11y.home": "WC WebComp 首頁",
+  "a11y.home": "EventCompass 首頁",
   "a11y.mainNav": "主要導覽",
   "a11y.palette": "命令面板",
   "palette.searchLabel": "搜尋競賽或跳轉",

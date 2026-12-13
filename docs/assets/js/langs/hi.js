@@ -331,7 +331,7 @@ WC.register("hi", {
   "timeline.results": "परिणाम",
   "timeline.unknown": "अज्ञात",
   "a11y.skip": "मुख्य सामग्री पर जाएँ",
-  "a11y.home": "WC WebComp होम",
+  "a11y.home": "EventCompass होम",
   "a11y.mainNav": "मुख्य नेविगेशन",
   "a11y.palette": "कमांड पैलेट",
   "palette.searchLabel": "प्रतियोगिताएँ खोजें या जाएँ",

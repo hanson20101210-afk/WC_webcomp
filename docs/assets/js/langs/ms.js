@@ -331,7 +331,7 @@ WC.register("ms", {
   "timeline.results": "Keputusan",
   "timeline.unknown": "Tidak diketahui",
   "a11y.skip": "Langkau ke kandungan",
-  "a11y.home": "Laman utama WC WebComp",
+  "a11y.home": "Laman utama EventCompass",
   "a11y.mainNav": "Navigasi utama",
   "a11y.palette": "Palet arahan",
   "palette.searchLabel": "Cari pertandingan atau lompat",

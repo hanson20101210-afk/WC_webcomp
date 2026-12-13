@@ -331,7 +331,7 @@ WC.register("ko", {
   "timeline.results": "결과",
   "timeline.unknown": "알 수 없음",
   "a11y.skip": "본문으로 건너뛰기",
-  "a11y.home": "WC WebComp 홈",
+  "a11y.home": "EventCompass 홈",
   "a11y.mainNav": "기본 탐색",
   "a11y.palette": "명령 팔레트",
   "palette.searchLabel": "대회 검색 또는 이동",

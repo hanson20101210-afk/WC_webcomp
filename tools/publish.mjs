@@ -69,19 +69,19 @@ function xml(s) {
 const websiteLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: String(config.siteName || "WC WebComp"),
+  name: String(config.siteName || "EventCompass"),
   url: homeUrl,
   description: homeDesc
 };
 const homeMeta = [
   '<link rel="canonical" href="' + xml(homeUrl) + '">',
   '<meta property="og:type" content="website">',
-  '<meta property="og:site_name" content="' + xml(config.siteName || "WC WebComp") + '">',
-  '<meta property="og:title" content="WC WebComp — Competitions for secondary students">',
+  '<meta property="og:site_name" content="' + xml(config.siteName || "EventCompass") + '">',
+  '<meta property="og:title" content="EventCompass — Competitions for secondary students">',
   '<meta property="og:description" content="' + xml(homeDesc) + '">',
   '<meta property="og:url" content="' + xml(homeUrl) + '">',
   '<meta name="twitter:card" content="summary">',
-  '<meta name="twitter:title" content="WC WebComp — Competitions for secondary students">',
+  '<meta name="twitter:title" content="EventCompass — Competitions for secondary students">',
   '<meta name="twitter:description" content="' + xml(homeDesc) + '">',
   '<script type="application/ld+json">' + JSON.stringify(websiteLd).replace(/</g, "\\u003c") + "</script>"
 ].join("\n");
@@ -89,7 +89,11 @@ const homeMeta = [
 // The source footer links to docs/deadlines.ics (valid when browsing the repo);
 // inside the published site the file sits at the root, so rewrite the copy.
 let shell = fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace(/docs\/deadlines\.ics/g, "deadlines.ics");
-shell = shell.replace("</head>", homeMeta + "\n</head>");
+if (shell.indexOf("<!-- meta:start -->") !== -1) {
+  shell = shell.replace(/<!-- meta:start -->[\s\S]*?<!-- meta:end -->/, "<!-- meta:start -->\n" + homeMeta + "\n<!-- meta:end -->");
+} else {
+  shell = shell.replace("</head>", homeMeta + "\n</head>");
+}
 fs.writeFileSync(path.join(OUT, "index.html"), shell);
 // GitHub Pages serves 404.html for unknown paths; hand it the app shell
 // so deep links still boot the client-side router.
@@ -117,7 +121,7 @@ const sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http:
 ].concat(entryUrls).concat(["</urlset>", ""]).join("\n");
 fs.writeFileSync(path.join(OUT, "sitemap.xml"), sitemap);
 fs.writeFileSync(path.join(OUT, "robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: " + homeUrl + "sitemap.xml\n");
-const llms = ["# WC WebComp", "", "> " + homeDesc, "",
+const llms = ["# EventCompass", "", "> " + homeDesc, "",
   "Every competition is checked against its official website; the verified date is shown on the page. Competition names and descriptions are English; the app interface is available in 11 languages.",
   "", "Official site: " + homeUrl, ""
 ].concat(PRERENDER ? ["## Competitions", ""].concat(entries.map((c) => "- [" + c.name + "](" + homeUrl + "c/" + encodeURIComponent(c.id) + "/)")) : [

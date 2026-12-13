@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://example.com/wcwebcomp/sitemap.xml
+Sitemap: https://example.com/eventcompass/sitemap.xml

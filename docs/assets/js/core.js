@@ -118,10 +118,10 @@
     var lines = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//WC WebComp//Deadline calendar//EN",
+      "PRODID:-//EventCompass//Deadline calendar//EN",
       "CALSCALE:GREGORIAN",
       "METHOD:PUBLISH",
-      "X-WR-CALNAME:" + icsEscape(options.name || "WC WebComp deadlines")
+      "X-WR-CALNAME:" + icsEscape(options.name || "EventCompass deadlines")
     ];
     (events || []).forEach(function (ev) {
       var start = parseISO(ev.date);

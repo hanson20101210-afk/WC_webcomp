@@ -331,7 +331,7 @@ WC.register("de", {
   "timeline.results": "Ergebnisse",
   "timeline.unknown": "Unbekannt",
   "a11y.skip": "Zum Inhalt springen",
-  "a11y.home": "WC WebComp Startseite",
+  "a11y.home": "EventCompass Startseite",
   "a11y.mainNav": "Hauptnavigation",
   "a11y.palette": "Befehlspalette",
   "palette.searchLabel": "Wettbewerbe suchen oder springen",

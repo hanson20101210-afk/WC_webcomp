@@ -132,7 +132,7 @@ const out = {
 if (asJSON) {
   console.log(JSON.stringify(out, null, 2));
 } else {
-  console.log("WC WebComp data report - " + out.generated);
+  console.log("EventCompass data report - " + out.generated);
   console.log("Entries: " + data.length + " | fields tracked: " + FIELDS.length);
   console.log("\nCoverage");
   coverage.forEach((c) => console.log("  " + c.label.padEnd(24) + String(c.count).padStart(4) + " / " + c.total + "  " + c.percent + "%"));

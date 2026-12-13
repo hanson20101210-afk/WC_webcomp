@@ -1,4 +1,4 @@
-/* WC WebComp — i18n core.
+/* EventCompass — i18n core.
    Language packs register themselves with WC.register(code, dict). */
 (function () {
   "use strict";

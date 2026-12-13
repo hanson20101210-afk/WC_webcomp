@@ -82,15 +82,15 @@ export function renderEntry(c, config) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(c.name)} \u2014 WC WebComp</title>
+<title>${esc(c.name)} \u2014 EventCompass</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(canonical)}">
 <meta property="og:type" content="article">
-<meta property="og:title" content="${esc(c.name)} \u2014 WC WebComp">
+<meta property="og:title" content="${esc(c.name)} \u2014 EventCompass">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(canonical)}">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="${esc(c.name)} \u2014 WC WebComp">
+<meta name="twitter:title" content="${esc(c.name)} \u2014 EventCompass">
 <meta name="twitter:description" content="${esc(desc)}">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/css/styles.css">
@@ -100,7 +100,7 @@ ${ldScript}
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">WC</span><span class="brand-word">WC WebComp</span></a>
+    <a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">EC</span><span class="brand-word">EventCompass</span></a>
     <nav class="nav" aria-label="Primary">
       <a href="../../#/calendar">Calendar</a>
       <a href="../../#/stats">Statistics</a>
@@ -150,7 +150,7 @@ ${ldScript}
     </article>
   </div>
 </main>
-<footer class="site-footer"><div class="wrap footer-inner"><div class="footer-brand"><span class="brand-mark brand-mark-sm" aria-hidden="true">WC</span><div><p class="footer-title">WC WebComp</p><p class="footer-note">Independent directory. Always confirm details on the official website before registering.</p></div></div></div></footer>
+<footer class="site-footer"><div class="wrap footer-inner"><div class="footer-brand"><span class="brand-mark brand-mark-sm" aria-hidden="true">EC</span><div><p class="footer-title">EventCompass</p><p class="footer-note">Independent directory. Always confirm details on the official website before registering.</p></div></div></div></footer>
 </body>
 </html>`;
 }

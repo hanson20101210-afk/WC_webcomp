@@ -331,7 +331,7 @@ WC.register("zh-Hans", {
   "timeline.results": "结果",
   "timeline.unknown": "未知",
   "a11y.skip": "跳至主要内容",
-  "a11y.home": "WC WebComp 首页",
+  "a11y.home": "EventCompass 首页",
   "a11y.mainNav": "主导航",
   "a11y.palette": "命令面板",
   "palette.searchLabel": "搜索竞赛或跳转",

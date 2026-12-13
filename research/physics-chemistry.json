@@ -950,5 +950,110 @@
       "physics",
       "chemistry"
     ]
+  },
+  {
+    "id": "caao",
+    "name": "Canadian Astronomy and Astrophysics Olympiad",
+    "shortName": "CAAO",
+    "organiser": "Canadian Association of Amateur Astronomers (CAAA)",
+    "country": "Canada",
+    "url": "https://caao.ca/",
+    "sourceUrl": "https://caao.ca/contests/",
+    "description": "A one-day online astronomy and astrophysics olympiad for secondary students in Canada, with Junior and Senior papers. Top scorers are invited to a training camp that selects Team Canada for the IOAA.",
+    "subjects": [
+      "physics"
+    ],
+    "difficulty": "advanced",
+    "format": "online",
+    "team": "individual",
+    "teamSize": "",
+    "ageMin": null,
+    "ageMax": null,
+    "region": "restricted",
+    "regionNote": "Written by students in Canada; international representation requires IOAA age and school-completion rules. Students may write for experience even if not eligible for Team Canada.",
+    "fee": null,
+    "feeCurrency": "CAD",
+    "feeNote": "The 2027 registration fee and instructions have not been published.",
+    "prizes": "Medals and Team Canada selection; top students are invited to an in-person training camp and Team Selection Test.",
+    "registrationDeadline": null,
+    "deadlineStatus": "expected",
+    "deadlineWindow": "mid-March 2027 (tentative)",
+    "edition": "2027",
+    "registrationNote": "CAAO 2027 is tentatively planned for mid-March 2027; the exact date, registration dates, fee and format details are not yet confirmed.",
+    "eventDate": null,
+    "resultsDate": null,
+    "rounds": "One online paper completed in one day, in the Junior or Senior division; the top 20-25 students are invited to an in-person camp and Team Selection Test.",
+    "syllabus": "Astronomical distances, luminosity and magnitudes; telescope optics; stars, galaxies and redshift; celestial coordinates; gravity and orbital mechanics; astrophysics.",
+    "pastPapers": [
+      {
+        "label": "CAAO 2026 Junior paper",
+        "url": "https://caao.ca/wp-content/uploads/2026/11/CAAO-2026-Junior-Problems.pdf"
+      },
+      {
+        "label": "CAAO 2026 Senior paper",
+        "url": "https://caao.ca/wp-content/uploads/2026/11/CAAO-2026-Problems.pdf"
+      },
+      {
+        "label": "CAAO past paper archive",
+        "url": "https://caao.ca/past-contests/"
+      }
+    ],
+    "prepHours": 150,
+    "verified": "2026-12-13",
+    "tags": [
+      "astronomy",
+      "astrophysics",
+      "olympiad",
+      "canada",
+      "online"
+    ]
+  },
+  {
+    "id": "hmcho",
+    "name": "Harvard-MIT Chemistry Olympiad",
+    "shortName": "HMChO",
+    "organiser": "HMChO student team (Harvard and MIT)",
+    "country": "International",
+    "url": "https://www.hmcho.org/",
+    "sourceUrl": "https://www.hmcho.org/faq",
+    "description": "An online chemistry olympiad written and run by Harvard and MIT students, modelled on the USNCO National Exam and open to high-school students worldwide.",
+    "subjects": [
+      "chemistry"
+    ],
+    "difficulty": "advanced",
+    "format": "online",
+    "team": "individual",
+    "teamSize": "",
+    "ageMin": null,
+    "ageMax": null,
+    "region": "worldwide",
+    "regionNote": "Open to high-school students worldwide (US grades 9-12 equivalents); all entrants compete in one division.",
+    "fee": null,
+    "feeCurrency": "USD",
+    "feeNote": "No entry fee is stated on the official site.",
+    "prizes": "Certificates for the top 10 students, High Honors for the top ~5%, Honors for the next 10%, plus special awards for top 9th-10th graders.",
+    "registrationDeadline": null,
+    "deadlineStatus": "tba",
+    "deadlineWindow": "",
+    "edition": "2027",
+    "registrationNote": "HMChO 2026 was held online on 21 February 2026; the 2027 date and registration window have not been announced.",
+    "eventDate": null,
+    "resultsDate": null,
+    "rounds": "Part I: 60 multiple-choice questions in 90 minutes. Part II: 8 written-response problems in 105 minutes, with a 30-minute break; online via Gradescope with Zoom proctoring.",
+    "syllabus": "USNCO National Exam topics: stoichiometry, descriptive chemistry and laboratory techniques, states of matter, thermodynamics, kinetics, equilibrium, electrochemistry, organic chemistry and spectroscopy.",
+    "pastPapers": [
+      {
+        "label": "HMChO past exams and solutions",
+        "url": "https://www.hmcho.org/past-hmchos"
+      }
+    ],
+    "prepHours": 100,
+    "verified": "2026-12-13",
+    "tags": [
+      "chemistry",
+      "olympiad",
+      "online",
+      "international"
+    ]
   }
 ]

@@ -331,7 +331,7 @@ WC.register("ja", {
   "timeline.results": "結果",
   "timeline.unknown": "不明",
   "a11y.skip": "本文へスキップ",
-  "a11y.home": "WC WebComp ホーム",
+  "a11y.home": "EventCompass ホーム",
   "a11y.mainNav": "メインナビゲーション",
   "a11y.palette": "コマンドパレット",
   "palette.searchLabel": "大会を検索または移動",

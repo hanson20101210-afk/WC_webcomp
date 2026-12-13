@@ -1,4 +1,4 @@
-/* WC WebComp — Calm Structural Design UI
+/* EventCompass — Calm Structural Design UI
    Vanilla ES5, no build step. Data is loaded from window.WC_DATA. */
 (function () {
   "use strict";
@@ -473,7 +473,7 @@
     var events = [], skipped = 0;
     list.forEach(function (c) { var ev = icsEventFor(c); if (ev) events.push(ev); else skipped++; });
     if (!events.length) { showToast(t("ics.none")); return; }
-    downloadICS(events, "wcwebcomp-deadlines.ics", "WC WebComp saved deadlines");
+    downloadICS(events, "eventcompass-deadlines.ics", "EventCompass saved deadlines");
     showToast(t("ics.savedNote", { n: events.length, skipped: skipped }));
   }
 
@@ -1167,7 +1167,7 @@
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
-    a.href = url; a.download = "wcwebcomp-saved.json";
+    a.href = url; a.download = "eventcompass-saved.json";
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     showToast(t("saved.exported", { n: state.saved.length }));
@@ -1661,7 +1661,7 @@
   function openNotFound() {
     var d = document.getElementById("drawer");
     document.getElementById("drawer-content").innerHTML =
-      '<div class="drawer-head"><span class="drawer-head-label">WC WebComp</span><button class="icon-btn drawer-close" type="button" data-act="drawer-close" aria-label="' + esc(t("common.close")) + '">' + icon("close") + "</button></div>" +
+      '<div class="drawer-head"><span class="drawer-head-label">EventCompass</span><button class="icon-btn drawer-close" type="button" data-act="drawer-close" aria-label="' + esc(t("common.close")) + '">' + icon("close") + "</button></div>" +
       '<div class="drawer-body"><h2 class="drawer-title">' + esc(t("notfound.title")) + "</h2>" +
       '<p class="d-text" style="margin-top:10px">' + esc(t("notfound.text")) + "</p>" +
       '<p style="margin-top:18px"><a class="btn" href="#/">' + esc(t("notfound.cta")) + "</a></p></div>";
@@ -1697,8 +1697,8 @@
     updateCompareBar();
     var pageName = state.route.name;
     var label = pageName === "calendar" ? t("nav.calendar") : pageName === "stats" ? t("nav.stats") : pageName === "saved" ? t("nav.saved") : pageName === "compare" ? t("nav.compare") : t("nav.browse");
-    var title = "WC WebComp \u2014 " + label;
-    if (pageName === "detail" && state.byId[state.route.id]) title = state.byId[state.route.id].name + " \u2014 WC WebComp";
+    var title = "EventCompass \u2014 " + label;
+    if (pageName === "detail" && state.byId[state.route.id]) title = state.byId[state.route.id].name + " \u2014 EventCompass";
     document.title = title;
   }
   function setTheme(theme) {

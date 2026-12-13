@@ -1,4 +1,4 @@
-# WC WebComp — research data contract (READ CAREFULLY)
+# EventCompass — research data contract (READ CAREFULLY)
 
 You are one of several researchers building the dataset for a static website that lists
 competitions open to secondary-school students worldwide (roughly ages 11–19).

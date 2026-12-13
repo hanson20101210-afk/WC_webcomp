@@ -1,9 +1,9 @@
 BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//WC WebComp//Deadline calendar//EN
+PRODID:-//EventCompass//Deadline calendar//EN
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
-X-WR-CALNAME:WC WebComp deadlines
+X-WR-CALNAME:EventCompass deadlines
 BEGIN:VEVENT
 UID:bird-photographer-of-the-year@wcwebcomp
 DTSTAMP:20261207T000000Z

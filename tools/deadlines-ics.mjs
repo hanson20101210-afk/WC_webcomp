@@ -26,5 +26,5 @@ export function deadlineCalendar(entries, options) {
       url: c.url
     };
   });
-  return { text: core.buildICS(events, { name: "WC WebComp deadlines" }), count: events.length };
+  return { text: core.buildICS(events, { name: "EventCompass deadlines" }), count: events.length };
 }

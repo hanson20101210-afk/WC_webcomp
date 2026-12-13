@@ -331,7 +331,7 @@ WC.register("ru", {
   "timeline.results": "Результаты",
   "timeline.unknown": "Неизвестно",
   "a11y.skip": "Перейти к содержимому",
-  "a11y.home": "Главная WC WebComp",
+  "a11y.home": "Главная EventCompass",
   "a11y.mainNav": "Основная навигация",
   "a11y.palette": "Командная палитра",
   "palette.searchLabel": "Искать соревнования или перейти",
