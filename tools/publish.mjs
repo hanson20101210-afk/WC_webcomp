@@ -13,7 +13,7 @@ const ALLOW_PLACEHOLDER = ARGS.includes("--allow-placeholder");
 const CHECK = ARGS.includes("--check");
 const PRERENDER = ARGS.includes("--prerender");
 const OUT = CHECK ? path.join(ROOT, ".publish-check") : path.join(ROOT, "docs");
-const COPY = ["index.html", "assets", "data", "manifest.webmanifest", "sw.js"];
+const COPY = ["index.html", "categories.html", "competitions", "events", "news", "announcements", "assets", "data", "manifest.webmanifest", "sw.js"];
 
 function rm(p) {
   if (fs.existsSync(p)) fs.rmSync(p, { recursive: true, force: true });
@@ -88,16 +88,15 @@ const homeMeta = [
 
 // The source footer links to docs/deadlines.ics (valid when browsing the repo);
 // inside the published site the file sits at the root, so rewrite the copy.
-let shell = fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace(/docs\/deadlines\.ics/g, "deadlines.ics");
+let shell = fs.readFileSync(path.join(ROOT, "competitions", "index.html"), "utf8").replace(/docs\/deadlines\.ics/g, "deadlines.ics");
 if (shell.indexOf("<!-- meta:start -->") !== -1) {
   shell = shell.replace(/<!-- meta:start -->[\s\S]*?<!-- meta:end -->/, "<!-- meta:start -->\n" + homeMeta + "\n<!-- meta:end -->");
 } else {
   shell = shell.replace("</head>", homeMeta + "\n</head>");
 }
-fs.writeFileSync(path.join(OUT, "index.html"), shell);
-// GitHub Pages serves 404.html for unknown paths; hand it the app shell
-// so deep links still boot the client-side router.
-fs.writeFileSync(path.join(OUT, "404.html"), shell);
+fs.writeFileSync(path.join(OUT, "competitions", "index.html"), shell);
+// GitHub Pages serves 404.html for unknown paths; hand it the home page.
+fs.writeFileSync(path.join(OUT, "404.html"), fs.readFileSync(path.join(OUT, "index.html"), "utf8"));
 fs.writeFileSync(path.join(OUT, ".nojekyll"), "");
 
 const calendar = deadlineCalendar(entries);
