@@ -388,7 +388,7 @@
       if (!window.fetch) { reject(new Error("fetch unavailable")); return; }
       var done = false;
       var timer = setTimeout(function () { if (!done) { done = true; reject(new Error("timeout")); } }, 9000);
-      window.fetch("data/competitions.json", { cache: "no-store" }).then(function (res) {
+      window.fetch("../data/competitions.json", { cache: "no-store" }).then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
       }).then(function (json) {
@@ -1997,7 +1997,7 @@
 
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function () {});
+      navigator.serviceWorker.register("../sw.js").catch(function () {});
     });
   }
 })();

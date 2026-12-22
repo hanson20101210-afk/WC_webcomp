@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore — EventCompass</title>
+<meta name="description" content="Upcoming and pinned competitions, events, news and announcements on EventCompass.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/hub.css">
+</head>
+<body class="explore-page">
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+</svg>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="EventCompass home">
+      <span class="brand-mark" aria-hidden="true">EC</span>
+      <span class="brand-name">EventCompass</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="categories.html" aria-current="page">Explore</a>
+    </nav>
+    <div class="header-tools">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark mode">
+        <svg class="icon icon-sun"><use href="#i-sun"></use></svg>
+        <svg class="icon icon-moon"><use href="#i-moon"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap explore">
+  <div class="explore-top">
+    <h1 class="explore-title">Explore</h1>
+    <p class="explore-sub" id="page-sub"></p>
+    <div class="explore-search">
+      <label class="sr-only" for="cat-search">Search all sections</label>
+      <input id="cat-search" class="hub-input" type="search" autocomplete="off" placeholder="Search all sections">
+    </div>
+  </div>
+
+  <div class="tiles" id="sections"></div>
+</main>
+
+<script src="data/competitions.data.js"></script>
+<script src="data/hub.js"></script>
+<script src="assets/js/hub.js"></script>
+<script src="assets/js/categories.js"></script>
+</body>
+</html>

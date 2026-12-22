@@ -1,8 +1,15 @@
 /* EventCompass service worker. Bump CACHE when shipping new assets. */
-var CACHE = "eventcompass-v1";
+var CACHE = "eventcompass-v2";
 var SHELL = [
   "./",
   "./index.html",
+  "./categories.html",
+  "./competitions/index.html",
+  "./assets/css/hub.css",
+  "./assets/js/hub.js",
+  "./assets/js/home.js",
+  "./assets/js/categories.js",
+  "./data/hub.js",
   "./assets/css/styles.css",
   "./assets/favicon.svg",
   "./assets/js/i18n.js",
